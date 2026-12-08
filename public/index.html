@@ -75,6 +75,28 @@
       const b=new THREE.Mesh(new THREE.BoxGeometry(7,h,6),mat(i%3===0?0xc6b7a0:0xb8c4c6));b.position.set(side*(15+(i%3)*3),h/2,z);b.castShadow=true;scene.add(b);
       const roof=new THREE.Mesh(new THREE.BoxGeometry(7.3,.35,6.3),mat(0x555b60));roof.position.set(b.position.x,h+.15,z);scene.add(roof);
     }
+
+    // Haltes langs de testlijn
+    function makeStop(x,z,label){
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3,10),mat(0x454b50));pole.position.set(x,1.5,z);scene.add(pole);
+      const sign=new THREE.Mesh(new THREE.BoxGeometry(.8,1,.12),mat(0x173f65));sign.position.set(x,3.05,z);scene.add(sign);
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(3.8,.18,1.8),mat(0xd7dfe1));roof.position.set(x+(x<0?1.1:-1.1),2.7,z);scene.add(roof);
+      const bench=new THREE.Mesh(new THREE.BoxGeometry(2.1,.18,.55),mat(0x6a7479));bench.position.set(x+(x<0?1.1:-1.1),.65,z);scene.add(bench);
+      const glass=new THREE.Mesh(new THREE.BoxGeometry(.08,1.9,1.65),new THREE.MeshStandardMaterial({color:0x9ec8d4,transparent:true,opacity:.35}));glass.position.set(x+(x<0?2.05:-2.05),1.55,z);scene.add(glass);
+      const marker=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.06,24),mat(0xffd500));marker.rotation.x=Math.PI/2;marker.position.set(x,3.08,z+.08);scene.add(marker);
+    }
+    makeStop(-11,-32,"Centrum");
+    makeStop(11,48,"Station");
+    // Kruispunt en zebrapad in het testgebied
+    const crossRoad=new THREE.Mesh(new THREE.PlaneGeometry(72,12),mat(0x343b40));crossRoad.rotation.x=-Math.PI/2;crossRoad.position.set(0,-.075,18);scene.add(crossRoad);
+    for(let i=-7;i<=7;i++){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(.65,4.2),mat(0xf5f0d7));stripe.rotation.x=-Math.PI/2;stripe.position.set(i*1.15,-.045,11);scene.add(stripe)}
+    function makeTrafficLight(x,z){
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,5,10),mat(0x4a5054));pole.position.set(x,2.5,z);scene.add(pole);
+      const boxLight=new THREE.Mesh(new THREE.BoxGeometry(.55,1.5,.45),mat(0x202529));boxLight.position.set(x,4.7,z);scene.add(boxLight);
+      [0x2d9c53,0xe6b422,0xc93636].forEach((c,i)=>{const lamp=new THREE.Mesh(new THREE.SphereGeometry(.15,12,12),mat(c));lamp.position.set(x,5.15-i*.43,z+.24);scene.add(lamp)});
+    }
+    makeTrafficLight(-10,10);makeTrafficLight(10,26);
+
     const socket=io();const remote=new Map();let isThird=true;let speed=0;let doorsOpen=false;const keys={};
     const notice=document.querySelector("#notice");
     function setNotice(message){notice.textContent=message}
