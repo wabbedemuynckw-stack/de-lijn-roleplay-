@@ -17,6 +17,9 @@
     #ownerPanel{display:none;position:fixed;right:16px;top:64px;width:min(380px,calc(100vw - 32px));max-height:75vh;overflow:auto;background:white;padding:14px;border-radius:12px;box-shadow:0 8px 30px #0004;z-index:10}
     #ownerPanel button{margin:4px 3px 4px 0}
     #ownerPanel .application{border-top:1px solid #ddd;padding:9px 0;font-size:13px}
+    #mobileControls{display:none;position:fixed;right:14px;bottom:72px;grid-template-columns:repeat(3,54px);gap:7px;z-index:4}
+    #mobileControls button{height:50px;border:0;border-radius:12px;background:#10242cdd;color:white;font-size:20px;font-weight:bold;touch-action:none}
+    @media(max-width:800px),(pointer:coarse){#mobileControls{display:grid}#hud{max-width:245px;padding:10px}#hud p{font-size:11px}#switch{top:auto;bottom:16px;right:14px}#help{left:10px;transform:none;max-width:calc(100vw - 165px);font-size:11px}}
     #notice{font-size:12px;color:#174e2b;min-height:16px}
     #loading{position:fixed;inset:0;display:grid;place-items:center;background:#dce9ed;color:#17333d;font-weight:bold;z-index:5}
   </style>
@@ -34,6 +37,7 @@
     <section id="ownerPanel"><h3>Owner-dashboard</h3><p>Beheer rol-aanvragen. Stel eerst OWNER_CODE in bij Render → Environment.</p><input id="ownerCode" type="password" placeholder="Owner-code"><button id="loadApplications">Aanvragen laden</button><button id="ownerClose">Sluiten</button><div id="applicationsList"></div></section>
   <button id="switch">Wissel camera (C)</button>
   <div id="help">WASD / pijltjes = rijden · C = camera wisselen · E = deuren openen/sluiten · R = bus terugzetten</div>
+  <div id="mobileControls"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
   <script src="/socket.io/socket.io.js"></script>
   <script type="module">
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
@@ -67,7 +71,16 @@
       const destination=new THREE.Mesh(new THREE.BoxGeometry(1.25,.25,.04),mat(0x161b20));destination.position.set(0,3.48,4.81);bus.add(destination);
       const wheels=[];for(const z of [-3.1,3.1])for(const x of [-1.58,1.58]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.57,.57,.28,20),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.62,z);wheel.castShadow=true;bus.add(wheel);wheels.push(wheel)}
       const doors=[];for(const x of [-1.59,1.59]){const door=new THREE.Mesh(new THREE.BoxGeometry(.07,2.05,1.05),mat(0x294653));door.position.set(x,1.95,-.65);bus.add(door);doors.push(door)}
-      bus.userData.wheels=wheels;bus.userData.doors=doors;return bus;
+      const trailer=new THREE.Group();
+      const rearBody=new THREE.Mesh(new THREE.BoxGeometry(3.05,3.05,5.25),mat(0xf4f0e5));rearBody.position.set(0,2.05,-7.05);rearBody.castShadow=true;trailer.add(rearBody);
+      const rearLower=new THREE.Mesh(new THREE.BoxGeometry(3.08,.85,5.28),mat(0x173f65));rearLower.position.set(0,.95,-7.05);trailer.add(rearLower);
+      const rearYellow=new THREE.Mesh(new THREE.BoxGeometry(3.09,.24,5.29),mat(0xffd500));rearYellow.position.set(0,1.42,-7.05);trailer.add(rearYellow);
+      const rearGlass= new THREE.MeshStandardMaterial({color:0x243b49,metalness:.2,roughness:.18});
+      for(const z of [-5.8,-7.05,-8.3])for(const x of [-1.55,1.55]){const w=new THREE.Mesh(new THREE.BoxGeometry(.05,1.05,1.0),rearGlass);w.position.set(x,2.65,z);trailer.add(w)}
+      const joint=new THREE.Mesh(new THREE.BoxGeometry(2.35,2.45,.75),mat(0x343b40));joint.position.set(0,1.95,-4.55);trailer.add(joint);
+      for(const x of [-1.58,1.58]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.57,.57,.28,20),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.62,-7.9);trailer.add(wheel)}
+      trailer.visible=false;bus.add(trailer);
+      bus.userData.trailer=trailer;bus.userData.wheels=wheels;bus.userData.doors=doors;return bus;
     }
     const bus=makeBus();scene.add(bus);
     // Eenvoudige straatomgeving als eerste testzone
@@ -104,7 +117,8 @@
       const name=document.querySelector("#playerName").value.trim()||"Passagier";
       const role=document.querySelector("#roleSelect").value;
       const busType=document.querySelector("#busSelect").value;
-      bus.scale.z=busType==="midi"?.72:busType==="articulated"?1.5:1;
+      bus.scale.z=busType==="midi"?.72:busType==="articulated"?1.2:1;
+      bus.userData.trailer.visible=busType==="articulated";
       socket.emit("player:profile",{name,role:role==="passenger"?"passenger":undefined,busType});
       if(role==="passenger"){setNotice("Je speelt nu als passagier.");return}
       if(!socket.id){setNotice("Wacht tot de verbinding klaar is.");return}
@@ -142,6 +156,12 @@
     }
     addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==="c")toggleCamera();if(e.key.toLowerCase()==="e"){doorsOpen=!doorsOpen;bus.userData.doors.forEach(d=>d.visible=!doorsOpen)}if(e.key.toLowerCase()==="r"){bus.position.set(0,0,0);bus.rotation.y=0;speed=0}});
     addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+    document.querySelectorAll("#mobileControls button[data-key]").forEach(button=>{
+      const key=button.dataset.key;
+      button.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;button.setPointerCapture(e.pointerId)});
+      const release=e=>{e.preventDefault();keys[key]=false};
+      button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",()=>keys[key]=false);
+    });
     document.querySelector("#switch").onclick=toggleCamera;
     function toggleCamera(){isThird=!isThird}
     function addRemote(p){if(!p||p.id===socket.id||remote.has(p.id))return;const obj=new THREE.Group();const torso=new THREE.Mesh(new THREE.BoxGeometry(.8,1.5,.45),mat(0x315c87));torso.position.y=1;obj.add(torso);scene.add(obj);remote.set(p.id,obj)}
