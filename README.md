@@ -1,40 +1,39 @@
-# De Lijn Roleplay België — testprototype
+# De Lijn 3D Vlaanderen
 
-Fan-made en niet-officieel project. Dit is een vroege testomgeving, geen volledige simulatie van België.
+Fan-made, niet-officieel project om het volledige Vlaamse De Lijn-netwerk op een interactieve 3D-kaart te bekijken.
 
-## Wat zit erin?
-- 3D-teststraat met kruispunt, zebrapad, verkeerslichten en twee bushaltes.
-- Bestuurbare bus met camera in eerste en derde persoon (C).
-- Basis multiplayer via Socket.IO: verbonden spelers zien elkaars positie en naam.
-- Keuze tussen standaardbus (12 m), midibus (8,5 m) en gelede bus (18 m) als eigen 3D-prototype-uitvoeringen.
-- Deuren openen/sluiten met E; bus terugzetten met R.
-- Mobiele rijbediening met knoppen op het scherm.
-- Passagiersrol meteen beschikbaar.
-- Aanvragen voor buschauffeur, trambestuurder, controleur, politie, technieker en dispatcher.
-- Owner-dashboard om actieve rol-aanvragen goed te keuren of te weigeren.
+## Wat werkt in deze versie?
+- Interactieve kaart van Vlaanderen op basis van OpenStreetMap / OpenFreeMap.
+- 3D-weergave met gebouwen, kantelbare camera, zoomen en draaien.
+- GTFS Static ZIP importeren in de browser.
+- Inlezen van officiële routes, routevormen, haltes en voorbeeldhaltevolgordes.
+- Lijnen zoeken en filteren op bus of tram.
+- Een lijn selecteren om de route en haltes te bekijken.
+- Eenvoudige busritsimulatie langs de echte routegeometrie.
+- Werkt op desktop en mobiele browsers.
 
-## Besturing
-- WASD of pijltjestoetsen: rijden
-- C: camera wisselen
-- E: deuren openen/sluiten
-- R: bus terugzetten
-- Op telefoon/tablet verschijnen rij-knoppen op het scherm.
+## Echte De Lijn-data laden
+1. Open de [Belgian Mobility Open Data Portal](https://data.belgianmobility.io/en/data.html?agency=delijn).
+2. Ga naar **GTFS Static Data → De Lijn → Download**.
+3. Accepteer de gebruiksvoorwaarden en download het GTFS ZIP-bestand.
+4. Open De Lijn 3D Vlaanderen en kies **Kies GTFS-ZIP**.
+5. De website verwerkt lokaal in je browser de bestanden `routes.txt`, `stops.txt`, `trips.txt`, `shapes.txt` en `stop_times.txt`.
 
-## Owner-dashboard instellen
-1. Open de Render-service en ga naar **Environment**.
-2. Voeg een environment variable toe met de naam `OWNER_CODE`.
-3. Kies zelf een nieuwe, unieke geheime waarde. Gebruik geen code die eerder in een chat werd gedeeld.
-4. Sla op en laat Render opnieuw deployen.
-5. Open in de game **Owner-dashboard**, vul die code in en laad de aanvragen.
+De GTFS Static-data wordt volgens de portal dagelijks bijgewerkt. Voor actuele posities van voertuigen is een afzonderlijke realtime-feed/API nodig; deze versie toont nog geen live GPS-posities.
 
-De code staat uitsluitend server-side en hoort nooit in de websitecode of GitHub te staan.
+## Techniek
+- Node.js + Express server (bestaande hosting)
+- MapLibre GL JS met OpenFreeMap-kaartstijl en 3D-gebouwen
+- JSZip en Papa Parse voor GTFS ZIP/CSV-import
+- Geen betaalde Lovable-credits of externe AI-builder nodig
 
-## Belangrijke prototypebeperkingen
-- Rol-aanvragen en spelers zijn voorlopig alleen in het servergeheugen opgeslagen. Ze verdwijnen bij een herstart of wanneer de gratis service slaapt. Er is nog geen permanente account- of database-opslag.
-- Het owner-dashboard kan alleen actieve rol-aanvragen afhandelen; dit is nog geen volwaardig accountbeheer.
-- De voertuigtypes en lengtes volgen de categorieën die De Lijn beschrijft (midi 8,5 m, standaard 12 m en geleed 18 m), maar de modellen zijn zelfgemaakte vereenvoudigde 3D-vormen en geen exacte officiële voertuigen.
-- Officiële logo's, foto's en beschermde 3D-assets vereisen toestemming of een passende licentie.
-- De volledige Belgische kaart, echte dienstregelingen, haltes, trams, dispatcherfuncties en permanente accounts worden in volgende ontwikkelfases gebouwd.
+## Lokaal uitvoeren
+Node.js 20+:
+```bash
+npm install
+npm start
+``
+Open daarna `http://localhost:3000`.
 
-## Uitvoeren
-Node.js 20+: `npm install` en `npm start`.
+## Data en naamsvermelding
+De kaart gebruikt OpenStreetMap/OpenFreeMap. De dienstregelingsgegevens komen uit de officiële De Lijn GTFS Static-feed via de Belgian Mobility Open Data Portal. Dit is een fanproject en is niet verbonden aan of goedgekeurd door De Lijn. Volg de licentie- en naamsvermeldingsvoorwaarden van de gebruikte datasets.
