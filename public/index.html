@@ -27,89 +27,54 @@
 <div id="message" class="glass"></div>
 <div id="dash" class="glass"><div class="speed"><strong id="speed">0</strong><span>km/u</span></div><div class="dashInfo"><div>VERSNELLING<b id="gear">N</b></div><div>DEUREN<b id="doorState">GESLOTEN</b></div><div>PASSAGIERS<b id="passengers">0</b></div></div></div>
 <div id="controls"><div class="pedals"><button class="control" id="brake"><span>▰</span>REM</button><button class="control gas" id="gas"><span>▲</span>GAS</button></div><div class="pedals"><button class="control" id="steerL"><span>↶</span>LINKS</button><button class="control" id="steerR"><span>↷</span>RECHTS</button></div></div>
-<div id="start"><div class="startCard glass"><div class="startLogo">D</div><div class="eyebrow">Welkom chauffeur</div><h1>Start jouw busdienst</h1><p>Stap in een originele 3D De Lijn-stijl bus en rijd door een Vlaamse stadsomgeving. Stop aan de haltes en vervoer je passagiers.</p><button id="startBtn" class="action">START DE RIT</button><div class="keys">PC: W / ↑ gas · S / ↓ rem · A / D sturen · spatie handrem<br>Telefoon: gebruik de knoppen op het scherm</div></div></div>
+<div id="start"><div class="startCard glass"><div class="startLogo">D</div><div class="eyebrow">Welkom chauffeur</div><h1>Start jouw busdienst</h1><p>Stap in een originele 3D De Lijn-stijl bus en rijd door een Vlaamse stadsomgeving. Stop aan de haltes en vervoer je passagiers.</p><button id="startBtn" class="action">START DE RIT</button><div class="keys">PC: W / ↑ gas · S / ↓ rem · A / D sturen · spatie handrem<br>Telefoon: gebruik de knoppen op het scherm</div><div style="font-size:9px;color:#829baa;margin-top:12px">3D-model: City Bus by vinish.dev · CC BY 4.0</div></div></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,bus,busWheels=[],doorPanels=[],speed=0,steer=0,doorsOpen=false,viewInside=false,started=false,passengers=7,routeStop=0,signal=0,braking=false,throttle=false;
-const keys={};const held={gas:false,brake:false,left:false,right:false};let last=performance.now(),messageTimer;
+let scene,camera,renderer,bus,busWheels=[],doorPanels=[],speed=0,steer=0,doorsOpen=false,viewInside=false,started=false,busReady=false,passengers=7,routeStop=0,signal=0;
+const keys={};const held={gas:false,brake:false,left:false,right:false};let last=performance.now(),messageTimer;const busLoader=new GLTFLoader();
 const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
 function box(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
 function cylinder(parent,r,depth,x,y,z,material,rotZ=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,20),material);m.rotation.z=rotZ;m.position.set(x,y,z);parent.add(m);return m}
 function makeBus(){
- const g=new THREE.Group();
- const blue=mat('#07517d'),darkBlue=mat('#063d60'),yellow=mat('#ffd500');
- const glass=new THREE.MeshPhysicalMaterial({color:'#315b6c',metalness:.18,roughness:.12,transparent:true,opacity:.78,clearcoat:1});
- const rubber=mat('#171b20'),white=mat('#e9eef0'),lamp=mat('#fff4c4',.25),black=mat('#17242b');
- // Real bus silhouette: separate lower body, roof and structural window pillars.
- box(g,3.05,.78,8.65,0,1.22,0,blue);
- box(g,3.12,.18,8.72,0,.78,0,yellow);
- box(g,3.12,.22,8.72,0,2.88,0,darkBlue);
- box(g,2.92,.10,8.25,0,2.72,0,blue);
- // Lower side panels and yellow waistline.
- for(const side of [-1,1]){
-  box(g,.09,.52,8.45,side*1.53,1.45,0,blue);
-  box(g,.055,.12,8.5,side*1.585,1.77,0,yellow);
-  // Large individual glazed windows with solid narrow pillars between them.
-  const windowZ=[3.15,1.75,.35,-1.05,-2.45,-3.65];
-  for(let i=0;i<windowZ.length;i++){
-   const z=windowZ[i];
-   const isDoor=side===1 && (z<-.15 && z> -1.7);
-   if(!isDoor) box(g,.045,1.02,1.22,side*1.585,2.28,z,glass);
-   box(g,.10,1.12,.105,side*1.57,2.28,z-.67,blue);
-  }
-  box(g,.10,1.12,.12,side*1.57,2.28,4.0,blue);
-  box(g,.10,1.12,.12,side*1.57,2.28,-4.18,blue);
-  // Two-panel passenger entrance with visible glass and yellow safety edges.
-  if(side===1){
-   const d1=box(g,.055,1.12,.54,side*1.59,2.27,-.55,glass);
-   const d2=box(g,.055,1.12,.54,side*1.59,2.27,.02,glass);
-   doorPanels=[d1,d2];
-   box(g,.075,.09,1.18,side*1.61,1.72,-.265,yellow);
-   box(g,.075,.09,1.18,side*1.61,2.82,-.265,yellow);
-  }
-  // Wheel arches, tyres and hubs.
-  for(const z of [-2.85,2.95]){
-   const arch=new THREE.Mesh(new THREE.TorusGeometry(.68,.09,8,24,Math.PI),mat('#26323a'));
-   arch.rotation.z=Math.PI;arch.position.set(side*1.55,1.02,z);g.add(arch);
-   const wheel=cylinder(g,.57,.27,side*1.62,.72,z,rubber,Math.PI/2);busWheels.push(wheel);
-   cylinder(g,.31,.29,side*1.62,.72,z,mat('#aeb7bd'),Math.PI/2);
-   cylinder(g,.12,.30,side*1.62,.72,z,mat('#59656b'),Math.PI/2);
-  }
-  // Side mirrors on long arms.
-  box(g,.08,.10,.55,side*1.72,2.55,3.65,black);
-  box(g,.12,.28,.20,side*1.91,2.53,3.78,glass);
- }
- // Front and rear panels leave large clear glass areas.
- box(g,2.98,.82,.16,0,1.25,4.36,blue);
- box(g,2.78,1.02,.045,0,2.28,4.45,glass);
- box(g,2.98,.82,.16,0,1.25,-4.36,blue);
- box(g,2.72,.92,.045,0,2.25,-4.45,glass);
- box(g,3.02,.16,.12,0,2.84,4.43,yellow);
- box(g,3.02,.16,.12,0,2.84,-4.43,yellow);
- // Front destination display, headlights, indicators and bumper.
- box(g,1.65,.27,.12,0,2.94,4.43,black);
- box(g,1.35,.13,.025,0,2.94,4.51,mat('#f3c83c'));
- for(const x of [-1.12,1.12]){
-  box(g,.42,.18,.07,x,1.12,4.47,lamp);
-  box(g,.16,.12,.07,x,1.12,4.48,mat('#e7a02d'));
- }
- box(g,1.65,.20,.14,0,.83,4.43,mat('#d7dce0'));
- // Roof HVAC unit and subtle roof rails.
- box(g,1.25,.24,.85,0,3.08,-2.75,black);
- box(g,.08,.08,6.8,-1.32,2.99,0,blue);
- box(g,.08,.08,6.8,1.32,2.99,0,blue);
- // Passenger seats and driver's cockpit visible through the glazing.
- for(let row=0;row<7;row++)for(const side of [-1,1]){
-  box(g,.48,.16,.48,side*.78,1.58,2.75-row*.82,mat('#d8b72e'));
-  box(g,.46,.58,.14,side*.78,1.88,2.53-row*.82,mat('#d8b72e'));
- }
- box(g,.82,.16,.76,-.76,1.63,3.55,black);
- box(g,.12,.55,.12,-.76,2.0,3.55,black);
- const wheelSteer=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,10,24),mat('#20272b'));
- wheelSteer.position.set(-.76,2.04,3.22);wheelSteer.rotation.x=1.05;g.add(wheelSteer);
- box(g,.72,.10,.42,-.76,1.95,3.16,mat('#273a43'));
- g.position.set(0,0,0);scene.add(g);return g;
+ const root=new THREE.Group();
+ scene.add(root);
+ $('status').textContent='BUS LADEN';
+ busLoader.load('/assets/city-bus.glb',gltf=>{
+  const model=gltf.scene;
+  model.name='DetailedCityBus';
+  model.traverse(node=>{
+   if(node.isMesh){
+    node.castShadow=true;
+    node.receiveShadow=true;
+    const materials=Array.isArray(node.material)?node.material:[node.material];
+    materials.forEach(material=>{
+     if(material && /livery|body/i.test(material.name||'' ) && material.color) material.color.set('#ffd500');
+    });
+   }
+  });
+  root.add(model);
+  busWheels=[];
+  doorPanels=[];
+  ['Door_1a','Door_1b','Door_2a','Door_2b'].forEach(name=>{
+   const node=model.getObjectByName(name);
+   if(node) doorPanels.push({node,closedY:node.rotation.y,openDelta:name.endsWith('a')?-1.4:1.4});
+  });
+  model.traverse(node=>{if(/^Wheel_/.test(node.name))busWheels.push(node)});
+  busReady=true;
+  $('status').textContent='KLAAR';
+  $('startBtn').disabled=false;
+  notify('De gedetailleerde 3D-stadsbus is geladen.');
+ },undefined,error=>{
+  console.error('3D bus kon niet laden:',error);
+  $('status').textContent='BUSFOUT';
+  notify('De 3D-bus kon niet geladen worden. Ververs de pagina en probeer opnieuw.');
+ });
+ return root;
 }
 function makeBuilding(x,z,w,d,h,color){
  const g=new THREE.Group();const body=box(g,w,h,d,0,h/2,0,mat(color));box(g,w*1.02,.16,d*1.02,0,h+.08,0,mat('#353e43'));
@@ -165,19 +130,28 @@ function drive(dt){
  if(moving){bus.rotation.y+=steer*dt*Math.min(Math.abs(speed)/7,1)*.55;const dir=new THREE.Vector3(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));bus.position.addScaledVector(dir,speed*dt)}
  // gentle road containment
  bus.position.x=THREE.MathUtils.clamp(bus.position.x,-4.3,4.3);bus.position.z=THREE.MathUtils.clamp(bus.position.z,-112,112);
- busWheels.forEach(w=>w.rotation.x+=speed*dt*1.6);
- const doorAngle=doorsOpen?-.8:0;doorPanels[0].rotation.y=doorAngle;doorPanels[1].rotation.y=-doorAngle;
+ busWheels.forEach(w=>w.rotation.x+=speed*dt/0.55);
+ doorPanels.forEach(({node,closedY,openDelta})=>{
+  node.rotation.y=THREE.MathUtils.damp(node.rotation.y,doorsOpen?closedY+openDelta:closedY,8,dt);
+ });
  $('speed').textContent=Math.round(Math.abs(speed)*3.6);$('gear').textContent=speed>.3?'D':stop?'N':'D';$('passengers').textContent=passengers;
  $('status').textContent=doorsOpen?'HALTE':moving?'RIJDEN':'GESTOPT';
 }
 function cameraUpdate(dt){
  const forward=new THREE.Vector3(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));
- if(viewInside){const pos=bus.position.clone().add(new THREE.Vector3(0,2.35,1.45).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y));camera.position.lerp(pos,.16);const look=pos.clone().add(forward.multiplyScalar(22));look.y+=.4;camera.lookAt(look)}
- else{const pos=bus.position.clone().add(new THREE.Vector3(0,6,-13).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y));camera.position.lerp(pos,.09);camera.lookAt(bus.position.x,bus.position.y+1.5,bus.position.z+2)}
+ if(viewInside){
+  const pos=bus.position.clone().add(new THREE.Vector3(-.78,2.35,4.05).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y));
+  camera.position.lerp(pos,.18);
+  const look=pos.clone().add(forward.multiplyScalar(28));look.y-=.15;camera.lookAt(look);
+ }else{
+  const pos=bus.position.clone().add(new THREE.Vector3(0,7,-19).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y));
+  camera.position.lerp(pos,.10);
+  camera.lookAt(bus.position.x,bus.position.y+1.65,bus.position.z+1);
+ }
 }
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started){drive(dt);cameraUpdate(dt);checkStop()}renderer.render(scene,camera)}
 function checkStop(){const z=bus.position.z;if(routeStop===0&&z>29&&z<44&&Math.abs(speed)<.7){routeStop=1;notify('Centraal Station bereikt. Open de deuren om passagiers te laten in- en uitstappen.');$('stop1').textContent='Halte bereikt';}else if(routeStop===1&&doorsOpen){passengers=Math.min(18,Math.max(2,passengers-2));$('passengers').textContent=passengers;routeStop=2;notify('Passagierswissel bezig. Sluit de deuren om verder te rijden.');}else if(routeStop===2&&!doorsOpen&&z>89&&z<105&&Math.abs(speed)<.7){routeStop=3;notify('Parklaan bereikt! Je hebt de eerste rit voltooid.');$('status').textContent='RIT KLAAR';}}
-$('startBtn').onclick=()=>{$('start').style.display='none';started=true;notify('Dienst gestart. Rijd voorzichtig en stop aan de haltes.');last=performance.now()};
+$('startBtn').onclick=()=>{if(!busReady){notify('De bus wordt nog geladen. Een ogenblik geduld.');return}$('start').style.display='none';started=true;notify('Dienst gestart. Rijd voorzichtig en stop aan de haltes.');last=performance.now()};
 $('doors').onclick=()=>{if(Math.abs(speed)>1){notify('Stop eerst de bus om de deuren te openen.');return}doorsOpen=!doorsOpen;$('doorState').textContent=doorsOpen?'OPEN':'GESLOTEN';$('doors').textContent=doorsOpen?'Deuren sluiten':'Deuren openen';notify(doorsOpen?'Deuren geopend. Passagiers kunnen in- en uitstappen.':'Deuren gesloten. Je kan vertrekken.')};
 $('camera').onclick=()=>{viewInside=!viewInside;notify(viewInside?'Bestuurderscamera':'Externe camera')};
 $('leftSignal').onclick=()=>{signal=signal===-1?0:-1;notify(signal?'Linker richtingaanwijzer aan':'Richtingaanwijzers uit')};
