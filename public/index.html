@@ -140,7 +140,8 @@ function drive(dt){
 function cameraUpdate(dt){
  const forward=new THREE.Vector3(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));
  if(viewInside){
-  const viewYaw=bus.rotation.y+cameraYawOffset;\n  const pos=bus.position.clone().add(new THREE.Vector3(-.78,2.35,4.05).applyAxisAngle(new THREE.Vector3(0,1,0),viewYaw));
+  const viewYaw=bus.rotation.y+cameraYawOffset;
+  const pos=bus.position.clone().add(new THREE.Vector3(-.78,2.35,4.05).applyAxisAngle(new THREE.Vector3(0,1,0),viewYaw));
   camera.position.lerp(pos,.18);
   const look=pos.clone().add(new THREE.Vector3(Math.sin(viewYaw),0,Math.cos(viewYaw)).multiplyScalar(28));look.y-=.15;camera.lookAt(look);
  }else{
@@ -149,7 +150,8 @@ function cameraUpdate(dt){
   camera.lookAt(bus.position.x,bus.position.y+1.65,bus.position.z+1);
  }
 }
-// Sleepende swipebewegingen veranderen alleen de camerahoek; de bus blijft rijden zoals voordien.\nfunction animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started){drive(dt);cameraUpdate(dt);checkStop()}renderer.render(scene,camera)}
+// Sleepende swipebewegingen veranderen alleen de camerahoek; de bus blijft rijden zoals voordien.
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started){drive(dt);cameraUpdate(dt);checkStop()}renderer.render(scene,camera)}
 function checkStop(){const z=bus.position.z;if(routeStop===0&&z>29&&z<44&&Math.abs(speed)<.7){routeStop=1;notify('Centraal Station bereikt. Open de deuren om passagiers te laten in- en uitstappen.');$('stop1').textContent='Halte bereikt';}else if(routeStop===1&&doorsOpen){passengers=Math.min(18,Math.max(2,passengers-2));$('passengers').textContent=passengers;routeStop=2;notify('Passagierswissel bezig. Sluit de deuren om verder te rijden.');}else if(routeStop===2&&!doorsOpen&&z>89&&z<105&&Math.abs(speed)<.7){routeStop=3;notify('Parklaan bereikt! Je hebt de eerste rit voltooid.');$('status').textContent='RIT KLAAR';}}
 $('startBtn').onclick=()=>{if(!busReady){notify('De bus wordt nog geladen. Een ogenblik geduld.');return}$('start').style.display='none';started=true;notify('Dienst gestart. Rijd voorzichtig en stop aan de haltes.');last=performance.now()};
 $('doors').onclick=()=>{if(Math.abs(speed)>1){notify('Stop eerst de bus om de deuren te openen.');return}doorsOpen=!doorsOpen;$('doorState').textContent=doorsOpen?'OPEN':'GESLOTEN';$('doors').textContent=doorsOpen?'Deuren sluiten':'Deuren openen';notify(doorsOpen?'Deuren geopend. Passagiers kunnen in- en uitstappen.':'Deuren gesloten. Je kan vertrekken.')};
