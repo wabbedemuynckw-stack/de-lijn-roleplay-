@@ -13,6 +13,31 @@ app.use(express.json({ limit: "12kb" }));
 app.use(express.static("public"));
 app.get("/health", (_req, res) => res.json({ ok: true, service: "de-lijn-roleplay-belgie" }));
 
+let cityBusAssetPromise;
+app.get("/assets/city-bus.glb", async (_req, res) => {
+  try {
+    if (!cityBusAssetPromise) {
+      cityBusAssetPromise = fetch("https://vinish-models.pages.dev/buses/city-bus.glb")
+        .then(async (upstream) => {
+          if (!upstream.ok) throw new Error("3D-busmodel kon niet worden opgehaald (" + upstream.status + ").");
+          const data = Buffer.from(await upstream.arrayBuffer());
+          if (data.length < 1000 || data.length > 12 * 1024 * 1024) throw new Error("Ongeldige grootte van het 3D-busmodel.");
+          return data;
+        })
+        .catch((error) => { cityBusAssetPromise = null; throw error; });
+    }
+    const asset = await cityBusAssetPromise;
+    res.set("Content-Type", "model/gltf-binary");
+    res.set("Cache-Control", "public, max-age=604800, immutable");
+    res.set("Access-Control-Allow-Origin", "*");
+    res.send(asset);
+  } catch (error) {
+    console.error("City bus asset:", error.message);
+    res.status(502).json({ error: "Het 3D-busmodel is tijdelijk niet beschikbaar." });
+  }
+});
+
+
 const ROLE_LABELS = {
   passenger: "Passagier",
   bus_driver: "Buschauffeur",
