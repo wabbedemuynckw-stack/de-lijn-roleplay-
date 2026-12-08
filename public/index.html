@@ -104,7 +104,7 @@ function init(){
   }
  }
  // bus stops and signs
- for(const z of [-150,35,190]){box(scene,3,.12,5,10,.1,z,mat('#b6b9b5'));box(scene,.08,2.2,.08,11,1.2,z,mat('#3b4548'));box(scene,.8,.6,.08,11,2.2,z,mat('#ffd500'));box(scene,.8,.12,.08,11,1.85,z,mat('#07517d'))}
+ for(const z of [-150,35,95]){box(scene,3,.12,5,10,.1,z,mat('#b6b9b5'));box(scene,.08,2.2,.08,11,1.2,z,mat('#3b4548'));box(scene,.8,.6,.08,11,2.2,z,mat('#ffd500'));box(scene,.8,.12,.08,11,1.85,z,mat('#07517d'))}
  // traffic lights at junctions
  for(const z of [-200,-100,0,100,200])for(const x of [-8,8]){box(scene,.1,4,.1,x,2,z+5,mat('#41494b'));box(scene,.5,1.1,.35,x,4.3,z+5,mat('#20272a'));for(let j=0;j<3;j++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshBasicMaterial({color:['#e84141','#e9c744','#43bd69'][j]}));lamp.position.set(x,4.62-j*.32,z+5.2);scene.add(lamp)}}
  bus=makeBus();window.addEventListener('resize',resize);
