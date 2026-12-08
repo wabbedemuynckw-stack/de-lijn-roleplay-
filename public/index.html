@@ -36,7 +36,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,bus,busWheels=[],doorPanels=[],speed=0,steer=0,doorsOpen=false,viewInside=false,started=false,busReady=false,passengers=7,routeStop=0,signal=0;
-const keys={};const held={gas:false,brake:false,left:false,right:false};let last=performance.now(),messageTimer;const busLoader=new GLTFLoader();
+const keys={};const held={gas:false,brake:false,left:false,right:false};let last=performance.now(),messageTimer,cameraYawOffset=0,swipePointer=null;const busLoader=new GLTFLoader();
 const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
 function box(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
 function cylinder(parent,r,depth,x,y,z,material,rotZ=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,20),material);m.rotation.z=rotZ;m.position.set(x,y,z);parent.add(m);return m}
@@ -87,7 +87,7 @@ function roadLine(x,z,w,d,color){box(scene,w,.012,d,x,.015,z,mat(color))}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color('#a9c8d8');scene.fog=new THREE.Fog('#a9c8d8',65,240);
  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;swipePointer={id:e.pointerId,x:e.clientX,y:e.clientY};});renderer.domElement.addEventListener('pointermove',e=>{if(!swipePointer||swipePointer.id!==e.pointerId)return;const dx=e.clientX-swipePointer.x;swipePointer.x=e.clientX;swipePointer.y=e.clientY;cameraYawOffset-=dx*.006;});const endSwipe=e=>{if(swipePointer&&swipePointer.id===e.pointerId)swipePointer=null;};renderer.domElement.addEventListener('pointerup',endSwipe);renderer.domElement.addEventListener('pointercancel',endSwipe);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight('#e5f5ff','#59634d',2.1));const sun=new THREE.DirectionalLight('#fff1cf',2.5);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  const ground=box(scene,250,.2,260,0,-.16,0,mat('#71936a'));
  // wide two-lane road and pavements
@@ -140,16 +140,16 @@ function drive(dt){
 function cameraUpdate(dt){
  const forward=new THREE.Vector3(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));
  if(viewInside){
-  const pos=bus.position.clone().add(new THREE.Vector3(-.78,2.35,4.05).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y));
+  const viewYaw=bus.rotation.y+cameraYawOffset;\n  const pos=bus.position.clone().add(new THREE.Vector3(-.78,2.35,4.05).applyAxisAngle(new THREE.Vector3(0,1,0),viewYaw));
   camera.position.lerp(pos,.18);
-  const look=pos.clone().add(forward.multiplyScalar(28));look.y-=.15;camera.lookAt(look);
+  const look=pos.clone().add(new THREE.Vector3(Math.sin(viewYaw),0,Math.cos(viewYaw)).multiplyScalar(28));look.y-=.15;camera.lookAt(look);
  }else{
-  const pos=bus.position.clone().add(new THREE.Vector3(0,7,-19).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y));
+  const pos=bus.position.clone().add(new THREE.Vector3(0,7,-19).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y+cameraYawOffset));
   camera.position.lerp(pos,.10);
   camera.lookAt(bus.position.x,bus.position.y+1.65,bus.position.z+1);
  }
 }
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started){drive(dt);cameraUpdate(dt);checkStop()}renderer.render(scene,camera)}
+// Sleepende swipebewegingen veranderen alleen de camerahoek; de bus blijft rijden zoals voordien.\nfunction animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started){drive(dt);cameraUpdate(dt);checkStop()}renderer.render(scene,camera)}
 function checkStop(){const z=bus.position.z;if(routeStop===0&&z>29&&z<44&&Math.abs(speed)<.7){routeStop=1;notify('Centraal Station bereikt. Open de deuren om passagiers te laten in- en uitstappen.');$('stop1').textContent='Halte bereikt';}else if(routeStop===1&&doorsOpen){passengers=Math.min(18,Math.max(2,passengers-2));$('passengers').textContent=passengers;routeStop=2;notify('Passagierswissel bezig. Sluit de deuren om verder te rijden.');}else if(routeStop===2&&!doorsOpen&&z>89&&z<105&&Math.abs(speed)<.7){routeStop=3;notify('Parklaan bereikt! Je hebt de eerste rit voltooid.');$('status').textContent='RIT KLAAR';}}
 $('startBtn').onclick=()=>{if(!busReady){notify('De bus wordt nog geladen. Een ogenblik geduld.');return}$('start').style.display='none';started=true;notify('Dienst gestart. Rijd voorzichtig en stop aan de haltes.');last=performance.now()};
 $('doors').onclick=()=>{if(Math.abs(speed)>1){notify('Stop eerst de bus om de deuren te openen.');return}doorsOpen=!doorsOpen;$('doorState').textContent=doorsOpen?'OPEN':'GESLOTEN';$('doors').textContent=doorsOpen?'Deuren sluiten':'Deuren openen';notify(doorsOpen?'Deuren geopend. Passagiers kunnen in- en uitstappen.':'Deuren gesloten. Je kan vertrekken.')};
