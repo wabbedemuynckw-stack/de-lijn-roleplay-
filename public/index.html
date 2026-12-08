@@ -3,190 +3,376 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>De Lijn Roleplay België — testversie</title>
+  <meta name="theme-color" content="#ffd500">
+  <title>De Lijn 3D Vlaanderen</title>
+  <link href="https://unpkg.com/maplibre-gl@5.3.0/dist/maplibre-gl.css" rel="stylesheet">
   <style>
-    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9c7d4;font-family:Arial,sans-serif}
-    #game{position:fixed;inset:0}#hud{position:fixed;left:16px;top:16px;color:#10242c;background:#ffffffdf;padding:14px 16px;border-radius:12px;max-width:330px;box-shadow:0 4px 18px #0002}
-    #hud h1{font-size:18px;margin:0 0 7px}#hud p{font-size:13px;margin:5px 0;line-height:1.4}#status{font-weight:bold}
-    #help{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#10242cdd;color:white;padding:10px 14px;border-radius:10px;font-size:13px;text-align:center;max-width:90vw}
-    #switch{position:fixed;right:16px;top:16px;padding:12px 15px;border:0;border-radius:10px;background:#ffd500;font-weight:bold;cursor:pointer}
-    #profile{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    #profile input,#profile select,#ownerPanel input{min-width:0;padding:8px;border:1px solid #9aaeb5;border-radius:7px;background:white}
-    #profile button,#ownerPanel button{padding:8px;border:0;border-radius:7px;background:#173f65;color:white;font-weight:bold;cursor:pointer}
-    #ownerOpen{margin-top:8px;padding:7px 10px;border:0;border-radius:7px;background:#e6edf0;cursor:pointer}
-    #ownerPanel{display:none;position:fixed;right:16px;top:64px;width:min(380px,calc(100vw - 32px));max-height:75vh;overflow:auto;background:white;padding:14px;border-radius:12px;box-shadow:0 8px 30px #0004;z-index:10}
-    #ownerPanel button{margin:4px 3px 4px 0}
-    #ownerPanel .application{border-top:1px solid #ddd;padding:9px 0;font-size:13px}
-    #mobileControls{display:none;position:fixed;right:14px;bottom:72px;grid-template-columns:repeat(3,54px);gap:7px;z-index:4}
-    #mobileControls button{height:50px;border:0;border-radius:12px;background:#10242cdd;color:white;font-size:20px;font-weight:bold;touch-action:none}
-    @media(max-width:800px),(pointer:coarse){#mobileControls{display:grid}#hud{max-width:245px;padding:10px}#hud p{font-size:11px}#switch{top:auto;bottom:16px;right:14px}#help{left:10px;transform:none;max-width:calc(100vw - 165px);font-size:11px}}
-    #notice{font-size:12px;color:#174e2b;min-height:16px}
-    #loading{position:fixed;inset:0;display:grid;place-items:center;background:#dce9ed;color:#17333d;font-weight:bold;z-index:5}
+    :root{font-family:Inter,Arial,sans-serif;color:#14232c;background:#eef2f3;font-synthesis:none}
+    *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}button,input,select{font:inherit}
+    #map{position:absolute;inset:0;background:#dce7e9}
+    .topbar{position:absolute;z-index:5;left:16px;right:16px;top:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+    .brand,.top-actions{pointer-events:auto;background:#fff;border:1px solid #dfe5e7;border-radius:14px;box-shadow:0 6px 24px #172a3518}
+    .brand{display:flex;align-items:center;gap:10px;padding:9px 14px}
+    .logo{width:37px;height:37px;border-radius:10px;background:#ffd500;display:grid;place-items:center;font-size:21px;font-weight:900;color:#173b57}
+    .brand strong{display:block;font-size:15px}.brand small{display:block;color:#63727a;font-size:11px;margin-top:2px}
+    .top-actions{display:flex;gap:7px;padding:6px}
+    button{border:0;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:700}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .btn-dark{background:#173f5f;color:white}.btn-yellow{background:#ffd500;color:#172d3a}.btn-light{background:#edf1f2;color:#263b47}
+    #panel{position:absolute;z-index:4;left:16px;top:76px;bottom:16px;width:min(370px,calc(100vw - 32px));display:flex;flex-direction:column;background:#fff;border:1px solid #dce3e5;border-radius:16px;box-shadow:0 10px 35px #152b351e;overflow:hidden}
+    .panel-head{padding:16px 16px 12px;border-bottom:1px solid #e8edef}
+    .panel-head h1{font-size:19px;margin:0 0 5px}.muted{color:#697a82;font-size:12px;line-height:1.45}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+    .stat{background:#f3f6f6;border-radius:10px;padding:9px}.stat b{display:block;font-size:17px}.stat span{font-size:10px;color:#6b7b82}
+    .import{padding:12px 16px;background:#fff9d9;border-bottom:1px solid #f1e6a8}
+    .import strong{font-size:12px;display:block;margin-bottom:5px}.import p{font-size:11px;line-height:1.4;margin:0 0 9px;color:#59656a}
+    .import-row{display:flex;gap:7px;align-items:center}.import-row input{min-width:0;width:100%;font-size:11px}
+    #fileInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+    .file-label{display:block;text-align:center;background:#173f5f;color:#fff;padding:9px 10px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+    #loadStatus{font-size:11px;margin-top:7px;min-height:14px;color:#5a6c72}
+    .tools{padding:12px 16px 9px;display:flex;gap:7px}
+    #search{width:100%;border:1px solid #d9e1e4;border-radius:9px;padding:10px 11px;outline:none}
+    #search:focus{border-color:#315f7b;box-shadow:0 0 0 3px #315f7b18}
+    .filters{padding:0 16px 10px;display:flex;gap:6px}
+    .filter{padding:7px 10px;border-radius:20px;background:#eef2f3;color:#52636b;font-size:11px}
+    .filter.active{background:#173f5f;color:white}
+    #routeList{overflow:auto;flex:1;padding:0 9px 10px}
+    .route-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:white;padding:10px 9px;border-bottom:1px solid #edf0f1;border-radius:8px;color:#1c303a}
+    .route-row:hover,.route-row.active{background:#f0f5f7}
+    .route-color{width:7px;height:32px;border-radius:5px;flex:none}
+    .route-number{font-size:14px;font-weight:800;min-width:44px}
+    .route-name{font-size:11px;color:#64747b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+    .route-kind{font-size:9px;color:#64747b;background:#eef2f3;border-radius:5px;padding:4px 5px}
+    .empty{padding:18px 12px;text-align:center;color:#6c7a80;font-size:12px;line-height:1.5}
+    #details{display:none;border-top:1px solid #e5eaec;padding:12px 16px;background:#f8fafb}
+    #details h3{margin:0 0 5px;font-size:14px}#details p{font-size:11px;color:#65747b;margin:4px 0 9px;line-height:1.4}
+    #stopNames{font-size:10px;line-height:1.55;max-height:70px;overflow:auto;color:#43545c}
+    .sim-row{display:flex;gap:7px;margin-top:9px}.sim-row button{font-size:11px;padding:8px 10px}
+    .map-note{position:absolute;z-index:3;right:16px;bottom:18px;background:#fffE;border:1px solid #dfe5e7;border-radius:10px;padding:8px 11px;font-size:10px;color:#53636b;box-shadow:0 4px 15px #172a3518;max-width:230px}
+    .bus-marker{font-size:24px;filter:drop-shadow(0 2px 3px #0006);width:34px;height:34px;display:grid;place-items:center}
+    .bus-marker span{display:block;transform-origin:center}
+    .maplibregl-popup-content{font:12px Arial,sans-serif;border-radius:9px;padding:10px 12px}
+    .maplibregl-ctrl-group{border-radius:9px!important;overflow:hidden}
+    @media(max-width:700px){
+      .topbar{left:9px;right:9px;top:9px}.brand{padding:7px 9px}.logo{width:31px;height:31px}.brand strong{font-size:12px}.brand small{font-size:9px}
+      .top-actions button{font-size:10px;padding:8px 9px}
+      #panel{left:9px;top:58px;bottom:9px;width:min(330px,calc(100vw - 18px));max-height:calc(100vh - 67px)}
+      .panel-head{padding:12px}.import{padding:10px 12px}.tools{padding:10px 12px 7px}.filters{padding:0 12px 8px}
+      .map-note{right:9px;bottom:9px;max-width:145px;font-size:9px}
+    }
   </style>
 </head>
 <body>
-  <div id="game"></div><div id="loading">Wereld wordt geladen…</div>
-  <section id="hud"><h1>De Lijn Roleplay België</h1><p>Testgebied • multiplayer-prototype</p><p id="status">Verbinden…</p><p id="count">Spelers online: 1</p>
-    <div id="profile">
-      <input id="playerName" maxlength="20" placeholder="Jouw naam" value="Passagier">
-      <select id="roleSelect"><option value="passenger">Passagier (direct)</option><option value="bus_driver">Buschauffeur</option><option value="tram_driver">Trambestuurder</option><option value="inspector">Controleur</option><option value="police">Politie</option><option value="technician">Technieker</option><option value="dispatcher">Dispatcher</option></select>
-      <select id="busSelect"><option value="standard">Standaardbus 12 m</option><option value="midi">Midibus 8,5 m</option><option value="articulated">Gelede bus 18 m</option></select>
-      <button id="applyRole">Rol kiezen / aanvragen</button>
-    </div><p id="notice"></p><button id="ownerOpen">Owner-dashboard</button>
-    </section>
-    <section id="ownerPanel"><h3>Owner-dashboard</h3><p>Beheer rol-aanvragen. Stel eerst OWNER_CODE in bij Render → Environment.</p><input id="ownerCode" type="password" placeholder="Owner-code"><button id="loadApplications">Aanvragen laden</button><button id="ownerClose">Sluiten</button><div id="applicationsList"></div></section>
-  <button id="switch">Wissel camera (C)</button>
-  <div id="help">WASD / pijltjes = rijden · C = camera wisselen · E = deuren openen/sluiten · R = bus terugzetten</div>
-  <div id="mobileControls"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
-  <script src="/socket.io/socket.io.js"></script>
-  <script type="module">
-    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
-    const mount = document.querySelector("#game");
-    const loading = document.querySelector("#loading");
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x9ec5d5);
-    scene.fog = new THREE.Fog(0x9ec5d5, 65, 230);
-    const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .1, 500);
-    const renderer = new THREE.WebGLRenderer({antialias:true});
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-    renderer.setSize(innerWidth,innerHeight);
-    renderer.shadowMap.enabled = true;
-    mount.appendChild(renderer.domElement);
-    scene.add(new THREE.HemisphereLight(0xffffff,0x61745b,2));
-    const sun = new THREE.DirectionalLight(0xffffff,2.1); sun.position.set(-30,60,20); sun.castShadow=true; scene.add(sun);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x688d61}));
-    ground.rotation.x=-Math.PI/2; ground.position.y=-.12; ground.receiveShadow=true; scene.add(ground);
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(18,260),new THREE.MeshStandardMaterial({color:0x343b40}));
-    road.rotation.x=-Math.PI/2; road.position.y=-.08; scene.add(road);
-    for(let z=-120;z<130;z+=10){const line=new THREE.Mesh(new THREE.PlaneGeometry(.22,5),new THREE.MeshBasicMaterial({color:0xf5f0d7}));line.rotation.x=-Math.PI/2;line.position.set(0,-.06,z);scene.add(line)}
-    const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.72});
-    function makeBus(){
-      const bus=new THREE.Group();
-      const body=new THREE.Mesh(new THREE.BoxGeometry(3.1,3.2,9.5),mat(0xf4f0e5));body.position.y=2.05;body.castShadow=true;bus.add(body);
-      const lower=new THREE.Mesh(new THREE.BoxGeometry(3.13,.85,9.52),mat(0x173f65));lower.position.y=.95;bus.add(lower);
-      const yellow=new THREE.Mesh(new THREE.BoxGeometry(3.14,.24,9.53),mat(0xffd500));yellow.position.y=1.42;bus.add(yellow);
-      const glassMat=new THREE.MeshStandardMaterial({color:0x243b49,metalness:.2,roughness:.18});
-      const frontGlass=new THREE.Mesh(new THREE.BoxGeometry(2.72,1.12,.06),glassMat);frontGlass.position.set(0,2.72,4.79);bus.add(frontGlass);
-      for(let z=-3.3;z<=3.4;z+=2.15){for(const x of [-1.57,1.57]){const w=new THREE.Mesh(new THREE.BoxGeometry(.05,1.05,1.65),glassMat);w.position.set(x,2.65,z);bus.add(w)}}
-      const destination=new THREE.Mesh(new THREE.BoxGeometry(1.25,.25,.04),mat(0x161b20));destination.position.set(0,3.48,4.81);bus.add(destination);
-      const wheels=[];for(const z of [-3.1,3.1])for(const x of [-1.58,1.58]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.57,.57,.28,20),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.62,z);wheel.castShadow=true;bus.add(wheel);wheels.push(wheel)}
-      const doors=[];for(const x of [-1.59,1.59]){const door=new THREE.Mesh(new THREE.BoxGeometry(.07,2.05,1.05),mat(0x294653));door.position.set(x,1.95,-.65);bus.add(door);doors.push(door)}
-      const trailer=new THREE.Group();
-      const rearBody=new THREE.Mesh(new THREE.BoxGeometry(3.05,3.05,5.25),mat(0xf4f0e5));rearBody.position.set(0,2.05,-7.05);rearBody.castShadow=true;trailer.add(rearBody);
-      const rearLower=new THREE.Mesh(new THREE.BoxGeometry(3.08,.85,5.28),mat(0x173f65));rearLower.position.set(0,.95,-7.05);trailer.add(rearLower);
-      const rearYellow=new THREE.Mesh(new THREE.BoxGeometry(3.09,.24,5.29),mat(0xffd500));rearYellow.position.set(0,1.42,-7.05);trailer.add(rearYellow);
-      const rearGlass= new THREE.MeshStandardMaterial({color:0x243b49,metalness:.2,roughness:.18});
-      for(const z of [-5.8,-7.05,-8.3])for(const x of [-1.55,1.55]){const w=new THREE.Mesh(new THREE.BoxGeometry(.05,1.05,1.0),rearGlass);w.position.set(x,2.65,z);trailer.add(w)}
-      const joint=new THREE.Mesh(new THREE.BoxGeometry(2.35,2.45,.75),mat(0x343b40));joint.position.set(0,1.95,-4.55);trailer.add(joint);
-      for(const x of [-1.58,1.58]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.57,.57,.28,20),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.62,-7.9);trailer.add(wheel)}
-      trailer.visible=false;bus.add(trailer);
-      bus.userData.trailer=trailer;bus.userData.wheels=wheels;bus.userData.doors=doors;return bus;
-    }
-    const bus=makeBus();scene.add(bus);
-    // Eenvoudige straatomgeving als eerste testzone
-    for(let i=0;i<34;i++){const side=i%2?1:-1,z=-115+i*7.2,h=5+(i%4)*2;
-      const b=new THREE.Mesh(new THREE.BoxGeometry(7,h,6),mat(i%3===0?0xc6b7a0:0xb8c4c6));b.position.set(side*(15+(i%3)*3),h/2,z);b.castShadow=true;scene.add(b);
-      const roof=new THREE.Mesh(new THREE.BoxGeometry(7.3,.35,6.3),mat(0x555b60));roof.position.set(b.position.x,h+.15,z);scene.add(roof);
-    }
+  <div id="map" aria-label="Interactieve 3D-kaart van Vlaanderen"></div>
+  <header class="topbar">
+    <div class="brand"><div class="logo">D</div><div><strong>De Lijn 3D Vlaanderen</strong><small>Interactieve netwerkkaart • fanproject</small></div></div>
+    <div class="top-actions">
+      <button class="btn-light" id="viewAll">Heel Vlaanderen</button>
+      <button class="btn-yellow" id="tilt">3D-weergave</button>
+    </div>
+  </header>
+  <aside id="panel">
+    <div class="panel-head">
+      <h1>Het volledige netwerk</h1>
+      <div class="muted">Bekijk echte bus- en tramlijnen op een 3D-kaart met gebouwen en haltes.</div>
+      <div class="stats">
+        <div class="stat"><b id="routeCount">—</b><span>lijnen</span></div>
+        <div class="stat"><b id="stopCount">—</b><span>haltes</span></div>
+        <div class="stat"><b id="shapeCount">—</b><span>routevormen</span></div>
+      </div>
+    </div>
+    <div class="import">
+      <strong>1. Laad de officiële De Lijn-data in</strong>
+      <p>Download de gratis GTFS Static ZIP en kies het ZIP-bestand hier. De kaart leest routes, haltes en dienstregelingen rechtstreeks uit het bestand.</p>
+      <div class="import-row">
+        <label class="file-label" for="fileInput">Kies GTFS-ZIP</label>
+        <input id="fileInput" type="file" accept=".zip,application/zip">
+        <a href="https://data.belgianmobility.io/en/data.html?agency=delijn" target="_blank" rel="noopener" style="font-size:10px;color:#173f5f;font-weight:700">Download data ↗</a>
+      </div>
+      <div id="loadStatus">Nog geen GTFS-bestand geladen.</div>
+    </div>
+    <div class="tools"><input id="search" type="search" placeholder="Zoek lijnnummer, bestemming of halte…" disabled></div>
+    <div class="filters">
+      <button class="filter active" data-filter="all" disabled>Alles</button>
+      <button class="filter" data-filter="bus" disabled>Bussen</button>
+      <button class="filter" data-filter="tram" disabled>Trams</button>
+    </div>
+    <div id="routeList"><div class="empty">Laad eerst het officiële GTFS-ZIP-bestand om alle echte De Lijn-lijnen en haltes op de kaart te tonen.</div></div>
+    <div id="details">
+      <h3 id="detailTitle">Lijn</h3><p id="detailDescription"></p>
+      <div id="stopNames"></div>
+      <div class="sim-row"><button class="btn-yellow" id="simulate" disabled>▶ Simuleer busrit</button><button class="btn-light" id="clearLine">Wis selectie</button></div>
+    </div>
+  </aside>
+  <div class="map-note">Kaart: OpenStreetMap / OpenFreeMap. De Lijn-data: officiële GTFS-feed. Fanproject, niet officieel.</div>
 
-    // Haltes langs de testlijn
-    function makeStop(x,z,label){
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3,10),mat(0x454b50));pole.position.set(x,1.5,z);scene.add(pole);
-      const sign=new THREE.Mesh(new THREE.BoxGeometry(.8,1,.12),mat(0x173f65));sign.position.set(x,3.05,z);scene.add(sign);
-      const roof=new THREE.Mesh(new THREE.BoxGeometry(3.8,.18,1.8),mat(0xd7dfe1));roof.position.set(x+(x<0?1.1:-1.1),2.7,z);scene.add(roof);
-      const bench=new THREE.Mesh(new THREE.BoxGeometry(2.1,.18,.55),mat(0x6a7479));bench.position.set(x+(x<0?1.1:-1.1),.65,z);scene.add(bench);
-      const glass=new THREE.Mesh(new THREE.BoxGeometry(.08,1.9,1.65),new THREE.MeshStandardMaterial({color:0x9ec8d4,transparent:true,opacity:.35}));glass.position.set(x+(x<0?2.05:-2.05),1.55,z);scene.add(glass);
-      const marker=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.06,24),mat(0xffd500));marker.rotation.x=Math.PI/2;marker.position.set(x,3.08,z+.08);scene.add(marker);
-    }
-    makeStop(-11,-32,"Centrum");
-    makeStop(11,48,"Station");
-    // Kruispunt en zebrapad in het testgebied
-    const crossRoad=new THREE.Mesh(new THREE.PlaneGeometry(72,12),mat(0x343b40));crossRoad.rotation.x=-Math.PI/2;crossRoad.position.set(0,-.075,18);scene.add(crossRoad);
-    for(let i=-7;i<=7;i++){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(.65,4.2),mat(0xf5f0d7));stripe.rotation.x=-Math.PI/2;stripe.position.set(i*1.15,-.045,11);scene.add(stripe)}
-    function makeTrafficLight(x,z){
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,5,10),mat(0x4a5054));pole.position.set(x,2.5,z);scene.add(pole);
-      const boxLight=new THREE.Mesh(new THREE.BoxGeometry(.55,1.5,.45),mat(0x202529));boxLight.position.set(x,4.7,z);scene.add(boxLight);
-      [0x2d9c53,0xe6b422,0xc93636].forEach((c,i)=>{const lamp=new THREE.Mesh(new THREE.SphereGeometry(.15,12,12),mat(c));lamp.position.set(x,5.15-i*.43,z+.24);scene.add(lamp)});
-    }
-    makeTrafficLight(-10,10);makeTrafficLight(10,26);
-
-    const socket=io();const remote=new Map();let isThird=true;let speed=0;let doorsOpen=false;const keys={};
-    const notice=document.querySelector("#notice");
-    function setNotice(message){notice.textContent=message}
-    document.querySelector("#applyRole").onclick=async()=>{
-      const name=document.querySelector("#playerName").value.trim()||"Passagier";
-      const role=document.querySelector("#roleSelect").value;
-      const busType=document.querySelector("#busSelect").value;
-      bus.scale.z=busType==="midi"?.72:busType==="articulated"?1.2:1;
-      bus.userData.trailer.visible=busType==="articulated";
-      socket.emit("player:profile",{name,role:role==="passenger"?"passenger":undefined,busType});
-      if(role==="passenger"){setNotice("Je speelt nu als passagier.");return}
-      if(!socket.id){setNotice("Wacht tot de verbinding klaar is.");return}
-      try{
-        const response=await fetch("/api/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,role,socketId:socket.id})});
-        const data=await response.json();setNotice(data.message||data.error||"Aanvraag verwerkt.");
-      }catch(_){setNotice("Aanvraag versturen lukte niet. Probeer opnieuw.")}
-    };
-    document.querySelector("#ownerOpen").onclick=()=>document.querySelector("#ownerPanel").style.display="block";
-    document.querySelector("#ownerClose").onclick=()=>document.querySelector("#ownerPanel").style.display="none";
-    document.querySelector("#loadApplications").onclick=loadApplications;
-    async function loadApplications(){
-      const code=document.querySelector("#ownerCode").value;
-      const list=document.querySelector("#applicationsList");list.textContent="Laden…";
-      try{
-        const response=await fetch("/api/owner/applications",{headers:{"x-owner-code":code}});
-        const data=await response.json();
-        if(!response.ok){list.textContent=data.error||"Geen toegang.";return}
-        list.innerHTML="";
-        if(!data.applications.length){list.textContent="Nog geen aanvragen.";return}
-        data.applications.forEach(item=>{
-          const row=document.createElement("div");row.className="application";
-          const title=document.createElement("strong");title.textContent=item.name+" — "+item.roleLabel+" ("+item.status+")";row.appendChild(title);
-          if(item.status==="pending"){
-            for(const decision of ["approve","deny"]){const button=document.createElement("button");button.textContent=decision==="approve"?"Goedkeuren":"Weigeren";button.onclick=()=>reviewApplication(item.id,decision);row.appendChild(button)}
-          }
-          list.appendChild(row);
-        });
-      }catch(_){list.textContent="Kon aanvragen niet laden."}
-    }
-    async function reviewApplication(id,decision){
-      const code=document.querySelector("#ownerCode").value;
-      const response=await fetch("/api/owner/applications/"+encodeURIComponent(id),{method:"POST",headers:{"Content-Type":"application/json","x-owner-code":code},body:JSON.stringify({decision})});
-      const data=await response.json();if(!response.ok){setNotice(data.error||"Actie mislukt.");return}loadApplications();
-    }
-    addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==="c")toggleCamera();if(e.key.toLowerCase()==="e"){doorsOpen=!doorsOpen;bus.userData.doors.forEach(d=>d.visible=!doorsOpen)}if(e.key.toLowerCase()==="r"){bus.position.set(0,0,0);bus.rotation.y=0;speed=0}});
-    addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-    document.querySelectorAll("#mobileControls button[data-key]").forEach(button=>{
-      const key=button.dataset.key;
-      button.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;button.setPointerCapture(e.pointerId)});
-      const release=e=>{e.preventDefault();keys[key]=false};
-      button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",()=>keys[key]=false);
+  <script src="https://unpkg.com/maplibre-gl@5.3.0/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const map = new maplibregl.Map({
+      container:'map',
+      style:'https://tiles.openfreemap.org/styles/liberty',
+      center:[4.85,51.05],
+      zoom:8.2,
+      pitch:52,
+      bearing:-12,
+      maxPitch:75,
+      antialias:true
     });
-    document.querySelector("#switch").onclick=toggleCamera;
-    function toggleCamera(){isThird=!isThird}
-    function addRemote(p){if(!p||p.id===socket.id||remote.has(p.id))return;const obj=new THREE.Group();const torso=new THREE.Mesh(new THREE.BoxGeometry(.8,1.5,.45),mat(0x315c87));torso.position.y=1;obj.add(torso);scene.add(obj);remote.set(p.id,obj)}
-    socket.on("connect",()=>document.querySelector("#status").textContent="Verbonden met multiplayer");
-    socket.on("application:status",data=>{setNotice(data.message);if(data.role)document.querySelector("#roleSelect").value=data.role});
-    socket.on("connect_error",()=>document.querySelector("#status").textContent="Verbinding mislukt — probeer opnieuw");
-    socket.on("world:init",list=>{list.forEach(addRemote);loading.style.display="none"});
-    socket.on("player:joined",addRemote);
-    socket.on("player:moved",p=>{addRemote(p);const o=remote.get(p.id);if(o){o.position.set(p.x,0,p.z);o.rotation.y=p.rotation}});
-    socket.on("player:left",id=>{const o=remote.get(id);if(o){scene.remove(o);remote.delete(id)}});
-    function animate(){
-      requestAnimationFrame(animate);
-      const forward=keys.w||keys.arrowup,back=keys.s||keys.arrowdown,left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;
-      if(forward)speed=Math.min(speed+.009,.24);else if(back)speed=Math.max(speed-.012,-.11);else speed*=.96;
-      if(Math.abs(speed)>.002){if(left)bus.rotation.y+=.027;if(right)bus.rotation.y-=.027}
-      bus.position.x+=Math.sin(bus.rotation.y)*speed;bus.position.z+=Math.cos(bus.rotation.y)*speed;
-      bus.position.x=Math.max(-7,Math.min(7,bus.position.x));
-      bus.userData.wheels.forEach(w=>w.rotation.x+=speed*.7);
-      if(isThird){const target=new THREE.Vector3(bus.position.x-Math.sin(bus.rotation.y)*13,7,bus.position.z-Math.cos(bus.rotation.y)*13);camera.position.lerp(target,.09);camera.lookAt(bus.position.x,1.7,bus.position.z)}
-      else{camera.position.set(bus.position.x,3.05,bus.position.z+1.6);camera.rotation.set(0,bus.rotation.y,0)}
-      document.querySelector("#count").textContent="Spelers online: "+(remote.size+1);
-      if(socket.connected)socket.emit("player:update",{x:bus.position.x,z:bus.position.z,rotation:bus.rotation.y});
-      renderer.render(scene,camera);
+    map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+    map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+
+    let routes=[], stops=[], routeFeatures=[], stopFeatures=[], routeStops=new Map(), selectedRoute=null, filterMode='all';
+    let selectedFeature=null, busMarker=null, animationFrame=null, animationStart=0, animationCoords=[];
+    const routeColors=new Map();
+    const emptyCollection={type:'FeatureCollection',features:[]};
+
+    function add3DBuildings(){
+      const layers=map.getStyle().layers||[];
+      const label=layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field']);
+      try{
+        if(map.getSource('openmaptiles')&&!map.getLayer('3d-buildings')){
+          map.addLayer({id:'3d-buildings',source:'openmaptiles','source-layer':'building',type:'fill-extrusion',minzoom:13,
+            paint:{'fill-extrusion-color':['interpolate',['linear'],['get','render_height'],0,'#d7d4ca',80,'#9eabb0'],
+              'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],5],
+              'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
+              'fill-extrusion-opacity':0.82}},label?label.id:undefined);
+        }
+      }catch(e){console.warn('3D-gebouwen konden niet worden toegevoegd',e)}
     }
-    addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-    animate();
+    map.on('load',()=>{
+      add3DBuildings();
+      map.addSource('gtfs-routes',{type:'geojson',data:emptyCollection});
+      map.addSource('gtfs-stops',{type:'geojson',data:emptyCollection});
+      map.addLayer({id:'gtfs-route-lines',type:'line',source:'gtfs-routes',layout:{'line-join':'round','line-cap':'round'},
+        paint:{'line-color':['coalesce',['get','color'],'#e6b800'],'line-width':['case',['boolean',['feature-state','selected'],false],5,2.7],'line-opacity':0.88}});
+      map.addLayer({id:'gtfs-stop-dots',type:'circle',source:'gtfs-stops',
+        paint:{'circle-radius':['interpolate',['linear'],['zoom'],7,1.8,12,3.2,16,5],
+          'circle-color':'#173f5f','circle-stroke-color':'#fff','circle-stroke-width':1.1}});
+      $('loadStatus').textContent='3D-kaart klaar. Laad de GTFS-data om te beginnen.';
+    });
+    map.on('error',e=>{if(e.error)console.warn('Kaartmelding:',e.error.message)});
+
+    function setStatus(message,isError=false){$('loadStatus').textContent=message;$('loadStatus').style.color=isError?'#a52a2a':'#5a6c72'}
+    function parseCsv(text){return Papa.parse(text,{header:true,skipEmptyLines:true,dynamicTyping:false}).data}
+    function findZipFile(zip,name){
+      const key=Object.keys(zip.files).find(k=>k.split('/').pop().toLowerCase()===name.toLowerCase()&&!zip.files[k].dir);
+      return key?zip.file(key):null;
+    }
+    function cleanColor(value,fallback){
+      const c=String(value||'').replace('#','').trim();
+      return /^[0-9a-fA-F]{6}$/.test(c)?'#'+c:fallback;
+    }
+    function routeKind(type){
+      const t=Number(type);
+      return t===0||t===900?'tram':(t===2?'trein':'bus');
+    }
+    function buildStopFallback(trips,stopTimes,stopById){
+      const tripRoute=new Map(trips.map(t=>[t.trip_id,t.route_id]));
+      const byTrip=new Map();
+      for(const row of stopTimes){
+        const routeId=tripRoute.get(row.trip_id);if(!routeId)continue;
+        if(!byTrip.has(row.trip_id))byTrip.set(row.trip_id,[]);
+        byTrip.get(row.trip_id).push(row);
+      }
+      const chosen=new Set(), fallback=[];
+      for(const [tripId,rows] of byTrip){
+        const routeId=tripRoute.get(tripId);if(chosen.has(routeId))continue;
+        chosen.add(routeId);
+        rows.sort((a,b)=>Number(a.stop_sequence)-Number(b.stop_sequence));
+        const coords=rows.map(r=>stopById.get(r.stop_id)).filter(Boolean).map(s=>[Number(s.stop_lon),Number(s.stop_lat)]);
+        if(coords.length>1)fallback.push({routeId,coords});
+      }
+      return fallback;
+    }
+    function lineFeature(route,shapeId,coords){
+      return {type:'Feature',properties:{routeId:route.route_id,routeName:route.route_short_name||route.route_id,
+        longName:route.route_long_name||'',kind:routeKind(route.route_type),color:routeColors.get(route.route_id)||'#e6b800',shapeId},
+        geometry:{type:'LineString',coordinates:coords}};
+    }
+    async function importGtfs(file){
+      if(!file)return;
+      stopSimulation();
+      setStatus('GTFS ZIP uitpakken en verwerken…');
+      try{
+        const zip=await JSZip.loadAsync(file);
+        const required=['routes.txt','stops.txt','trips.txt'];
+        const files={};
+        for(const name of [...required,'shapes.txt','stop_times.txt']){
+          const f=findZipFile(zip,name);
+          if(f)files[name]=parseCsv(await f.async('string'));
+        }
+        for(const name of required){if(!files[name])throw new Error('Bestand ontbreekt in ZIP: '+name)}
+        routes=files['routes.txt'].filter(r=>r.route_id);
+        stops=files['stops.txt'].filter(s=>s.stop_id&&Number.isFinite(Number(s.stop_lat))&&Number.isFinite(Number(s.stop_lon)));
+        const trips=files['trips.txt'];
+        const stopById=new Map(stops.map(s=>[s.stop_id,s]));
+        routeColors.clear();
+        routes.forEach(r=>routeColors.set(r.route_id,cleanColor(r.route_color,routeKind(r.route_type)==='tram'?'#187a67':'#e6b800')));
+        const shapeToRoute=new Map();
+        for(const t of trips){if(t.shape_id&&t.route_id){if(!shapeToRoute.has(t.shape_id))shapeToRoute.set(t.shape_id,t.route_id)}}
+        const shapeRows=files['shapes.txt']||[];
+        const grouped=new Map();
+        for(const row of shapeRows){
+          if(!row.shape_id||!shapeToRoute.has(row.shape_id))continue;
+          if(!grouped.has(row.shape_id))grouped.set(row.shape_id,[]);
+          grouped.get(row.shape_id).push(row);
+        }
+        const routeById=new Map(routes.map(r=>[r.route_id,r]));
+        routeFeatures=[];
+        for(const [shapeId,rows] of grouped){
+          rows.sort((a,b)=>Number(a.shape_pt_sequence)-Number(b.shape_pt_sequence));
+          const coords=rows.map(p=>[Number(p.shape_pt_lon),Number(p.shape_pt_lat)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+          const route=routeById.get(shapeToRoute.get(shapeId));
+          if(route&&coords.length>1)routeFeatures.push(lineFeature(route,shapeId,coords));
+        }
+        if(!routeFeatures.length&&files['stop_times.txt']){
+          const fallback=buildStopFallback(trips,files['stop_times.txt'],stopById);
+          for(const item of fallback){const r=routeById.get(item.routeId);if(r)routeFeatures.push(lineFeature(r,'stops-fallback',item.coords))}
+        }
+        routeStops=new Map();
+        if(files['stop_times.txt']){
+          const tripRoute=new Map(trips.map(t=>[t.trip_id,t.route_id]));
+          const firstTrip=new Set(),tripRows=new Map();
+          for(const row of files['stop_times.txt']){
+            const rid=tripRoute.get(row.trip_id);if(!rid)continue;
+            if(!tripRows.has(row.trip_id))tripRows.set(row.trip_id,[]);
+            tripRows.get(row.trip_id).push(row);
+          }
+          for(const [tripId,rows] of tripRows){
+            const rid=tripRoute.get(tripId);if(firstTrip.has(rid))continue;firstTrip.add(rid);
+            rows.sort((a,b)=>Number(a.stop_sequence)-Number(b.stop_sequence));
+            routeStops.set(rid,rows.map(r=>stopById.get(r.stop_id)).filter(Boolean));
+          }
+        }
+        stopFeatures=stops.map(s=>({type:'Feature',properties:{stopId:s.stop_id,name:s.stop_name||'Halte',code:s.stop_code||''},
+          geometry:{type:'Point',coordinates:[Number(s.stop_lon),Number(s.stop_lat)]}}));
+        const routeSource=map.getSource('gtfs-routes'),stopSource=map.getSource('gtfs-stops');
+        if(!routeSource||!stopSource)throw new Error('De 3D-kaart is nog aan het laden. Probeer opnieuw.');
+        routeSource.setData({type:'FeatureCollection',features:routeFeatures});
+        stopSource.setData({type:'FeatureCollection',features:stopFeatures});
+        $('routeCount').textContent=routes.length.toLocaleString('nl-BE');
+        $('stopCount').textContent=stops.length.toLocaleString('nl-BE');
+        $('shapeCount').textContent=routeFeatures.length.toLocaleString('nl-BE');
+        $('search').disabled=false;
+        document.querySelectorAll('.filter').forEach(b=>b.disabled=false);
+        renderRoutes();
+        const coords=stopFeatures.slice(0,Math.min(stopFeatures.length,12000)).map(f=>f.geometry.coordinates);
+        if(coords.length){const bounds=coords.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0]));map.fitBounds(bounds,{padding:{top:80,bottom:40,left:390,right:40},maxZoom:10.4,duration:1200})}
+        setStatus('Gelukt: '+routes.length+' lijnen, '+stops.length+' haltes en '+routeFeatures.length+' routevormen geladen.');
+      }catch(error){console.error(error);setStatus(error.message||'Het GTFS-bestand kon niet worden verwerkt.',true)}
+    }
+    function renderRoutes(){
+      const q=$('search').value.trim().toLowerCase();
+      const list=$('routeList');list.innerHTML='';
+      const filtered=routes.filter(r=>{
+        const kind=routeKind(r.route_type);
+        const matchesKind=filterMode==='all'||(filterMode==='bus'&&kind==='bus')||(filterMode==='tram'&&kind==='tram');
+        const text=[r.route_short_name,r.route_long_name,r.route_desc].join(' ').toLowerCase();
+        return matchesKind&&text.includes(q);
+      }).sort((a,b)=>(a.route_short_name||'').localeCompare(b.route_short_name||'','nl',{numeric:true}));
+      if(!filtered.length){list.innerHTML='<div class="empty">Geen lijnen gevonden voor deze zoekopdracht.</div>';return}
+      const fragment=document.createDocumentFragment();
+      filtered.forEach(r=>{
+        const row=document.createElement('button');row.className='route-row'+(selectedRoute===r.route_id?' active':'');
+        const color=document.createElement('span');color.className='route-color';color.style.background=routeColors.get(r.route_id)||'#e6b800';
+        const number=document.createElement('span');number.className='route-number';number.textContent=r.route_short_name||r.route_id;
+        const name=document.createElement('span');name.className='route-name';name.textContent=r.route_long_name||'De Lijn';
+        const kind=document.createElement('span');kind.className='route-kind';kind.textContent=routeKind(r.route_type)==='tram'?'TRAM':'BUS';
+        row.append(color,number,name,kind);row.onclick=()=>selectRoute(r.route_id);fragment.appendChild(row);
+      });
+      list.appendChild(fragment);
+    }
+    function selectRoute(routeId){
+      selectedRoute=routeId;
+      const r=routes.find(x=>x.route_id===routeId);if(!r)return;
+      const candidates=routeFeatures.filter(f=>f.properties.routeId===routeId);
+      selectedFeature=candidates[0]||null;
+      map.setFilter('gtfs-route-lines',['==',['get','routeId'],routeId]);
+      if(selectedFeature){
+        const bounds=selectedFeature.geometry.coordinates.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(selectedFeature.geometry.coordinates[0],selectedFeature.geometry.coordinates[0]));
+        map.fitBounds(bounds,{padding:{top:100,bottom:100,left:400,right:60},maxZoom:14,duration:900});
+      }
+      const stopsForRoute=routeStops.get(routeId)||[];
+      $('details').style.display='block';
+      $('detailTitle').textContent=(r.route_short_name||r.route_id)+' · '+(routeKind(r.route_type)==='tram'?'Tram':'Bus');
+      $('detailDescription').textContent=r.route_long_name||'Officiële De Lijn-route';
+      $('stopNames').textContent=stopsForRoute.length?'Haltes op een voorbeeldrit: '+stopsForRoute.map(s=>s.stop_name).join(' → '):'Haltevolgorde niet beschikbaar in deze GTFS-feed.';
+      $('simulate').disabled=!selectedFeature;
+      renderRoutes();
+    }
+    function clearSelection(){
+      selectedRoute=null;selectedFeature=null;
+      if(map.getLayer('gtfs-route-lines'))map.setFilter('gtfs-route-lines',null);
+      $('details').style.display='none';stopSimulation();renderRoutes();
+    }
+    function distance(a,b){
+      const rad=x=>x*Math.PI/180,R=6371000;
+      const dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]);
+      const x=Math.sin(dLat/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLon/2)**2;
+      return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+    }
+    function bearing(a,b){
+      const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+      const y=Math.sin(rad(b[0]-a[0]))*Math.cos(rad(b[1]));
+      const x=Math.cos(rad(a[1]))*Math.sin(rad(b[1]))-Math.sin(rad(a[1]))*Math.cos(rad(b[1]))*Math.cos(rad(b[0]-a[0]));
+      return (deg(Math.atan2(y,x))+360)%360;
+    }
+    function startSimulation(){
+      if(!selectedFeature)return;
+      stopSimulation();
+      animationCoords=selectedFeature.geometry.coordinates;
+      if(animationCoords.length<2)return;
+      const el=document.createElement('div');el.className='bus-marker';el.innerHTML='<span>🚌</span>';
+      busMarker=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(animationCoords[0]).addTo(map);
+      animationStart=performance.now();
+      const segments=[];let total=0;
+      for(let i=1;i<animationCoords.length;i++){const len=distance(animationCoords[i-1],animationCoords[i]);segments.push({start:animationCoords[i-1],end:animationCoords[i],len,from:total});total+=len}
+      const speed=12;
+      function frame(now){
+        if(!busMarker)return;
+        const progress=((now-animationStart)/1000*speed)%Math.max(total,1);
+        const seg=segments.find(s=>progress<=s.from+s.len)||segments[segments.length-1];
+        const t=seg.len?(progress-seg.from)/seg.len:0;
+        const point=[seg.start[0]+(seg.end[0]-seg.start[0])*t,seg.start[1]+(seg.end[1]-seg.start[1])*t];
+        busMarker.setLngLat(point);
+        const icon=busMarker.getElement().querySelector('span');if(icon)icon.style.transform='rotate('+bearing(seg.start,seg.end)+'deg)';
+        animationFrame=requestAnimationFrame(frame);
+      }
+      animationFrame=requestAnimationFrame(frame);
+      $('simulate').textContent='Ⅱ Stop simulatie';
+      $('simulate').onclick=stopSimulation;
+    }
+    function stopSimulation(){
+      if(animationFrame)cancelAnimationFrame(animationFrame);animationFrame=null;
+      if(busMarker){busMarker.remove();busMarker=null}
+      $('simulate').textContent='▶ Simuleer busrit';
+      $('simulate').onclick=startSimulation;
+    }
+    $('fileInput').addEventListener('change',e=>importGtfs(e.target.files[0]));
+    $('search').addEventListener('input',renderRoutes);
+    document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
+      filterMode=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderRoutes();
+    }));
+    $('simulate').onclick=startSimulation;
+    $('clearLine').onclick=clearSelection;
+    $('viewAll').onclick=()=>{clearSelection();map.flyTo({center:[4.85,51.05],zoom:8.2,pitch:52,bearing:-12,duration:1000})};
+    let tilted=true;
+    $('tilt').onclick=()=>{tilted=!tilted;map.easeTo({pitch:tilted?55:0,bearing:tilted?-12:0,duration:700});$('tilt').textContent=tilted?'3D-weergave':'2D-weergave'};
+    map.on('click','gtfs-route-lines',e=>{
+      const f=e.features&&e.features[0];if(f&&f.properties.routeId)selectRoute(f.properties.routeId);
+    });
+    map.on('click','gtfs-stop-dots',e=>{
+      const f=e.features&&e.features[0];if(!f)return;
+      new maplibregl.Popup({closeButton:true,offset:8}).setLngLat(f.geometry.coordinates)
+        .setHTML('<strong>'+String(f.properties.name||'Halte').replace(/[<>&]/g,'')+'</strong><br><span style="color:#68777d">Halte '+String(f.properties.stopId||'')+'</span>').addTo(map);
+    });
+    map.on('mouseenter','gtfs-route-lines',()=>map.getCanvas().style.cursor='pointer');
+    map.on('mouseleave','gtfs-route-lines',()=>map.getCanvas().style.cursor='');
+    map.on('mouseenter','gtfs-stop-dots',()=>map.getCanvas().style.cursor='pointer');
+    map.on('mouseleave','gtfs-stop-dots',()=>map.getCanvas().style.cursor='');
   </script>
-</body></html>
+</body>
+</html>
