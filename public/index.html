@@ -27,7 +27,7 @@
 <div id="message" class="glass"></div>
 <div id="dash" class="glass"><div class="speed"><strong id="speed">0</strong><span>km/u</span></div><div class="dashInfo"><div>VERSNELLING<b id="gear">N</b></div><div>DEUREN<b id="doorState">GESLOTEN</b></div><div>PASSAGIERS<b id="passengers">0</b></div></div></div>
 <div id="controls"><div class="pedals"><button class="control" id="brake"><span>▰</span>REM</button><button class="control gas" id="gas"><span>▲</span>GAS</button></div><div class="pedals"><button class="control" id="steerL"><span>↶</span>LINKS</button><button class="control" id="steerR"><span>↷</span>RECHTS</button></div></div>
-<div id="start"><div class="startCard glass"><div class="startLogo">D</div><div class="eyebrow">Welkom chauffeur</div><h1>Start jouw busdienst</h1><p>Stap in een originele 3D De Lijn-stijl bus en rijd door een Vlaamse stadsomgeving. Stop aan de haltes en vervoer je passagiers.</p><button id="startBtn" class="action">START DE RIT</button><div class="keys">PC: W / ↑ gas · S / ↓ rem · A / D sturen · spatie handrem<br>Telefoon: gebruik de knoppen op het scherm</div><div style="font-size:9px;color:#829baa;margin-top:12px">3D-model: City Bus by vinish.dev · CC BY 4.0</div></div></div>
+<div id="start"><div class="startCard glass"><div class="startLogo">D</div><div class="eyebrow">Welkom chauffeur</div><h1>Start jouw busdienst</h1><p>Stap in een originele 3D De Lijn-stijl bus en rijd door een Vlaamse stadsomgeving. Stop aan de haltes en vervoer je passagiers.</p><button id="startBtn" class="action">START DE RIT</button><div class="keys">PC (AZERTY): Z / ↑ gas · S / ↓ rem · Q / D sturen · spatie handrem<br>Telefoon: gebruik de knoppen op het scherm</div><div style="font-size:9px;color:#829baa;margin-top:12px">3D-model: City Bus by vinish.dev · CC BY 4.0</div></div></div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}
 </script>
@@ -85,28 +85,28 @@ function makeBuilding(x,z,w,d,h,color){
 function tree(x,z){const g=new THREE.Group();cylinder(g,.14,1.5,0,.75,0,mat('#6a482b'));const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.9,1),mat('#3c7650'));crown.position.y=2;g.add(crown);scene.add(g);g.position.set(x,0,z)}
 function roadLine(x,z,w,d,color){box(scene,w,.012,d,x,.015,z,mat(color))}
 function init(){
- scene=new THREE.Scene();scene.background=new THREE.Color('#a9c8d8');scene.fog=new THREE.Fog('#a9c8d8',65,240);
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+ scene=new THREE.Scene();scene.background=new THREE.Color('#a9c8d8');scene.fog=new THREE.Fog('#a9c8d8',130,430);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,900);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;swipePointer={id:e.pointerId,x:e.clientX,y:e.clientY};});renderer.domElement.addEventListener('pointermove',e=>{if(!swipePointer||swipePointer.id!==e.pointerId)return;const dx=e.clientX-swipePointer.x;swipePointer.x=e.clientX;swipePointer.y=e.clientY;cameraYawOffset-=dx*.006;});const endSwipe=e=>{if(swipePointer&&swipePointer.id===e.pointerId)swipePointer=null;};renderer.domElement.addEventListener('pointerup',endSwipe);renderer.domElement.addEventListener('pointercancel',endSwipe);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight('#e5f5ff','#59634d',2.1));const sun=new THREE.DirectionalLight('#fff1cf',2.5);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- const ground=box(scene,250,.2,260,0,-.16,0,mat('#71936a'));
+ const ground=box(scene,520,.2,540,0,-.16,0,mat('#71936a'));
  // wide two-lane road and pavements
- box(scene,13,.12,230,0,.02,0,mat('#343b40'));box(scene,2.5,.18,230,-7.75,.05,0,mat('#b9b9a9'));box(scene,2.5,.18,230,7.75,.05,0,mat('#b9b9a9'));
- for(let z=-110;z<110;z+=9)roadLine(0,z, .16,4.2,'#f2e7bd');
- for(const z of [-65,0,65]){box(scene,65,.1,9,0,.05,z,mat('#353c40'));for(let i=-5;i<=5;i++)box(scene,.16,.02,4.5,i*5,.12,z,mat('#eee5ca'))}
+ box(scene,13,.12,520,0,.02,0,mat('#343b40'));box(scene,2.5,.18,520,-7.75,.05,0,mat('#b9b9a9'));box(scene,2.5,.18,520,7.75,.05,0,mat('#b9b9a9'));
+ for(let z=-255;z<255;z+=9)roadLine(0,z, .16,4.2,'#f2e7bd');
+ for(const z of [-200,-100,0,100,200]){box(scene,120,.1,11,0,.05,z,mat('#353c40'));for(let i=-5;i<=5;i++)box(scene,.16,.02,4.5,i*5,.12,z,mat('#eee5ca'))}
  // sidewalks, street lamps, buildings and trees
- for(let z=-100;z<=100;z+=15){
+ for(let z=-245;z<=245;z+=14){
   for(const side of [-1,1]){
-   tree(side*11,z+4);
+   tree(side*13,z+4);
    const h=9+(Math.abs(Math.sin(z*1.7+side))*12),w=8+(Math.abs(Math.cos(z))*4),d=10;
-   makeBuilding(side*(21+w/2),z,w,d,h,['#d7c8aa','#c5d0cf','#c4b8a4','#d4d7cf'][Math.floor(Math.abs(Math.sin(z))*4)]);
-   cylinder(scene,.07,6,side*9,3,z,mat('#303b40'));box(scene,.45,.5,.5,side*9,6,z,mat('#f3e7ae'));
+   makeBuilding(side*(31+w/2),z,w,d,h,['#d7c8aa','#c5d0cf','#c4b8a4','#d4d7cf'][Math.floor(Math.abs(Math.sin(z))*4)]);
+   cylinder(scene,.07,6,side*11,3,z,mat('#303b40'));box(scene,.45,.5,.5,side*11,6,z,mat('#f3e7ae'));
   }
  }
  // bus stops and signs
- for(const z of [-38,35,95]){box(scene,3,.12,5,10,.1,z,mat('#b6b9b5'));box(scene,.08,2.2,.08,11,1.2,z,mat('#3b4548'));box(scene,.8,.6,.08,11,2.2,z,mat('#ffd500'));box(scene,.8,.12,.08,11,1.85,z,mat('#07517d'))}
+ for(const z of [-150,35,190]){box(scene,3,.12,5,10,.1,z,mat('#b6b9b5'));box(scene,.08,2.2,.08,11,1.2,z,mat('#3b4548'));box(scene,.8,.6,.08,11,2.2,z,mat('#ffd500'));box(scene,.8,.12,.08,11,1.85,z,mat('#07517d'))}
  // traffic lights at junctions
- for(const z of [-65,0,65])for(const x of [-8,8]){box(scene,.1,4,.1,x,2,z+5,mat('#41494b'));box(scene,.5,1.1,.35,x,4.3,z+5,mat('#20272a'));for(let j=0;j<3;j++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshBasicMaterial({color:['#e84141','#e9c744','#43bd69'][j]}));lamp.position.set(x,4.62-j*.32,z+5.2);scene.add(lamp)}}
+ for(const z of [-200,-100,0,100,200])for(const x of [-8,8]){box(scene,.1,4,.1,x,2,z+5,mat('#41494b'));box(scene,.5,1.1,.35,x,4.3,z+5,mat('#20272a'));for(let j=0;j<3;j++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshBasicMaterial({color:['#e84141','#e9c744','#43bd69'][j]}));lamp.position.set(x,4.62-j*.32,z+5.2);scene.add(lamp)}}
  bus=makeBus();window.addEventListener('resize',resize);
 }
 function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
@@ -123,13 +123,13 @@ setHeld('gas','gas');setHeld('brake','brake');setHeld('steerL','left');setHeld('
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function drive(dt){
- const go=held.gas||keys.w||keys.arrowup,stop=held.brake||keys.s||keys.arrowdown||keys[' '],left=held.left||keys.a||keys.arrowleft,right=held.right||keys.d||keys.arrowright;
+ const go=held.gas||keys.z||keys.w||keys.arrowup,stop=held.brake||keys.s||keys.arrowdown||keys[' '],left=held.left||keys.q||keys.a||keys.arrowleft,right=held.right||keys.d||keys.arrowright;
  if(go&&!doorsOpen)speed=Math.min(23,speed+9*dt);else if(stop)speed=Math.max(0,speed-19*dt);else speed*=Math.pow(.985,dt*60);
  if(doorsOpen)speed=Math.max(0,speed-12*dt);
  const moving=Math.abs(speed)>.2;const steerInput=(left?-1:0)+(right?1:0);steer=THREE.MathUtils.damp(steer,steerInput,.16,dt);
  if(moving){bus.rotation.y+=steer*dt*Math.min(Math.abs(speed)/7,1)*.55;const dir=new THREE.Vector3(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));bus.position.addScaledVector(dir,speed*dt)}
  // gentle road containment
- bus.position.x=THREE.MathUtils.clamp(bus.position.x,-4.3,4.3);bus.position.z=THREE.MathUtils.clamp(bus.position.z,-112,112);
+ bus.position.x=THREE.MathUtils.clamp(bus.position.x,-4.3,4.3);bus.position.z=THREE.MathUtils.clamp(bus.position.z,-255,255);
  busWheels.forEach(w=>w.rotation.x+=speed*dt/0.55);
  doorPanels.forEach(({node,closedY,openDelta})=>{
   node.rotation.y=THREE.MathUtils.damp(node.rotation.y,doorsOpen?closedY+openDelta:closedY,8,dt);
