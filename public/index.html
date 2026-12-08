@@ -10,14 +10,30 @@
     #hud h1{font-size:18px;margin:0 0 7px}#hud p{font-size:13px;margin:5px 0;line-height:1.4}#status{font-weight:bold}
     #help{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#10242cdd;color:white;padding:10px 14px;border-radius:10px;font-size:13px;text-align:center;max-width:90vw}
     #switch{position:fixed;right:16px;top:16px;padding:12px 15px;border:0;border-radius:10px;background:#ffd500;font-weight:bold;cursor:pointer}
+    #profile{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    #profile input,#profile select,#ownerPanel input{min-width:0;padding:8px;border:1px solid #9aaeb5;border-radius:7px;background:white}
+    #profile button,#ownerPanel button{padding:8px;border:0;border-radius:7px;background:#173f65;color:white;font-weight:bold;cursor:pointer}
+    #ownerOpen{margin-top:8px;padding:7px 10px;border:0;border-radius:7px;background:#e6edf0;cursor:pointer}
+    #ownerPanel{display:none;position:fixed;right:16px;top:64px;width:min(380px,calc(100vw - 32px));max-height:75vh;overflow:auto;background:white;padding:14px;border-radius:12px;box-shadow:0 8px 30px #0004;z-index:10}
+    #ownerPanel button{margin:4px 3px 4px 0}
+    #ownerPanel .application{border-top:1px solid #ddd;padding:9px 0;font-size:13px}
+    #notice{font-size:12px;color:#174e2b;min-height:16px}
     #loading{position:fixed;inset:0;display:grid;place-items:center;background:#dce9ed;color:#17333d;font-weight:bold;z-index:5}
   </style>
 </head>
 <body>
   <div id="game"></div><div id="loading">Wereld wordt geladen…</div>
-  <section id="hud"><h1>De Lijn Roleplay België</h1><p>Testgebied • multiplayer-prototype</p><p id="status">Verbinden…</p><p id="count">Spelers online: 1</p><p>Voertuig: De Lijn-stijl stadsbus</p></section>
+  <section id="hud"><h1>De Lijn Roleplay België</h1><p>Testgebied • multiplayer-prototype</p><p id="status">Verbinden…</p><p id="count">Spelers online: 1</p>
+    <div id="profile">
+      <input id="playerName" maxlength="20" placeholder="Jouw naam" value="Passagier">
+      <select id="roleSelect"><option value="passenger">Passagier (direct)</option><option value="bus_driver">Buschauffeur</option><option value="tram_driver">Trambestuurder</option><option value="inspector">Controleur</option><option value="police">Politie</option><option value="technician">Technieker</option><option value="dispatcher">Dispatcher</option></select>
+      <select id="busSelect"><option value="standard">Standaardbus 12 m</option><option value="midi">Midibus 8,5 m</option><option value="articulated">Gelede bus 18 m</option></select>
+      <button id="applyRole">Rol kiezen / aanvragen</button>
+    </div><p id="notice"></p><button id="ownerOpen">Owner-dashboard</button>
+    </section>
+    <section id="ownerPanel"><h3>Owner-dashboard</h3><p>Beheer rol-aanvragen. Stel eerst OWNER_CODE in bij Render → Environment.</p><input id="ownerCode" type="password" placeholder="Owner-code"><button id="loadApplications">Aanvragen laden</button><button id="ownerClose">Sluiten</button><div id="applicationsList"></div></section>
   <button id="switch">Wissel camera (C)</button>
-  <div id="help">WASD / pijltjes = rijden · C = camera wisselen · R = bus terugzetten</div>
+  <div id="help">WASD / pijltjes = rijden · C = camera wisselen · E = deuren openen/sluiten · R = bus terugzetten</div>
   <script src="/socket.io/socket.io.js"></script>
   <script type="module">
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
@@ -50,7 +66,8 @@
       for(let z=-3.3;z<=3.4;z+=2.15){for(const x of [-1.57,1.57]){const w=new THREE.Mesh(new THREE.BoxGeometry(.05,1.05,1.65),glassMat);w.position.set(x,2.65,z);bus.add(w)}}
       const destination=new THREE.Mesh(new THREE.BoxGeometry(1.25,.25,.04),mat(0x161b20));destination.position.set(0,3.48,4.81);bus.add(destination);
       const wheels=[];for(const z of [-3.1,3.1])for(const x of [-1.58,1.58]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.57,.57,.28,20),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.62,z);wheel.castShadow=true;bus.add(wheel);wheels.push(wheel)}
-      bus.userData.wheels=wheels;return bus;
+      const doors=[];for(const x of [-1.59,1.59]){const door=new THREE.Mesh(new THREE.BoxGeometry(.07,2.05,1.05),mat(0x294653));door.position.set(x,1.95,-.65);bus.add(door);doors.push(door)}
+      bus.userData.wheels=wheels;bus.userData.doors=doors;return bus;
     }
     const bus=makeBus();scene.add(bus);
     // Eenvoudige straatomgeving als eerste testzone
@@ -58,13 +75,56 @@
       const b=new THREE.Mesh(new THREE.BoxGeometry(7,h,6),mat(i%3===0?0xc6b7a0:0xb8c4c6));b.position.set(side*(15+(i%3)*3),h/2,z);b.castShadow=true;scene.add(b);
       const roof=new THREE.Mesh(new THREE.BoxGeometry(7.3,.35,6.3),mat(0x555b60));roof.position.set(b.position.x,h+.15,z);scene.add(roof);
     }
-    const socket=io();const remote=new Map();let isThird=true;let speed=0;const keys={};
-    addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==="c")toggleCamera();if(e.key.toLowerCase()==="r"){bus.position.set(0,0,0);bus.rotation.y=0;speed=0}});
+    const socket=io();const remote=new Map();let isThird=true;let speed=0;let doorsOpen=false;const keys={};
+    const notice=document.querySelector("#notice");
+    function setNotice(message){notice.textContent=message}
+    document.querySelector("#applyRole").onclick=async()=>{
+      const name=document.querySelector("#playerName").value.trim()||"Passagier";
+      const role=document.querySelector("#roleSelect").value;
+      const busType=document.querySelector("#busSelect").value;
+      bus.scale.z=busType==="midi"?.72:busType==="articulated"?1.5:1;
+      socket.emit("player:profile",{name,role:role==="passenger"?"passenger":undefined,busType});
+      if(role==="passenger"){setNotice("Je speelt nu als passagier.");return}
+      if(!socket.id){setNotice("Wacht tot de verbinding klaar is.");return}
+      try{
+        const response=await fetch("/api/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,role,socketId:socket.id})});
+        const data=await response.json();setNotice(data.message||data.error||"Aanvraag verwerkt.");
+      }catch(_){setNotice("Aanvraag versturen lukte niet. Probeer opnieuw.")}
+    };
+    document.querySelector("#ownerOpen").onclick=()=>document.querySelector("#ownerPanel").style.display="block";
+    document.querySelector("#ownerClose").onclick=()=>document.querySelector("#ownerPanel").style.display="none";
+    document.querySelector("#loadApplications").onclick=loadApplications;
+    async function loadApplications(){
+      const code=document.querySelector("#ownerCode").value;
+      const list=document.querySelector("#applicationsList");list.textContent="Laden…";
+      try{
+        const response=await fetch("/api/owner/applications",{headers:{"x-owner-code":code}});
+        const data=await response.json();
+        if(!response.ok){list.textContent=data.error||"Geen toegang.";return}
+        list.innerHTML="";
+        if(!data.applications.length){list.textContent="Nog geen aanvragen.";return}
+        data.applications.forEach(item=>{
+          const row=document.createElement("div");row.className="application";
+          const title=document.createElement("strong");title.textContent=item.name+" — "+item.roleLabel+" ("+item.status+")";row.appendChild(title);
+          if(item.status==="pending"){
+            for(const decision of ["approve","deny"]){const button=document.createElement("button");button.textContent=decision==="approve"?"Goedkeuren":"Weigeren";button.onclick=()=>reviewApplication(item.id,decision);row.appendChild(button)}
+          }
+          list.appendChild(row);
+        });
+      }catch(_){list.textContent="Kon aanvragen niet laden."}
+    }
+    async function reviewApplication(id,decision){
+      const code=document.querySelector("#ownerCode").value;
+      const response=await fetch("/api/owner/applications/"+encodeURIComponent(id),{method:"POST",headers:{"Content-Type":"application/json","x-owner-code":code},body:JSON.stringify({decision})});
+      const data=await response.json();if(!response.ok){setNotice(data.error||"Actie mislukt.");return}loadApplications();
+    }
+    addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==="c")toggleCamera();if(e.key.toLowerCase()==="e"){doorsOpen=!doorsOpen;bus.userData.doors.forEach(d=>d.visible=!doorsOpen)}if(e.key.toLowerCase()==="r"){bus.position.set(0,0,0);bus.rotation.y=0;speed=0}});
     addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
     document.querySelector("#switch").onclick=toggleCamera;
     function toggleCamera(){isThird=!isThird}
     function addRemote(p){if(!p||p.id===socket.id||remote.has(p.id))return;const obj=new THREE.Group();const torso=new THREE.Mesh(new THREE.BoxGeometry(.8,1.5,.45),mat(0x315c87));torso.position.y=1;obj.add(torso);scene.add(obj);remote.set(p.id,obj)}
     socket.on("connect",()=>document.querySelector("#status").textContent="Verbonden met multiplayer");
+    socket.on("application:status",data=>{setNotice(data.message);if(data.role)document.querySelector("#roleSelect").value=data.role});
     socket.on("connect_error",()=>document.querySelector("#status").textContent="Verbinding mislukt — probeer opnieuw");
     socket.on("world:init",list=>{list.forEach(addRemote);loading.style.display="none"});
     socket.on("player:joined",addRemote);
