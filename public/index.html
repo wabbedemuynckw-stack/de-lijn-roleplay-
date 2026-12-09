@@ -1,163 +1,50 @@
 <!doctype html>
 <html lang="nl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#102b40"><title>De Lijn Roleplay België</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820"><title>Segway Private Console</title>
 <style>
-:root{font-family:Inter,Arial,sans-serif;color:#f5f8fa;background:#091722}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block}
-#game{position:fixed;inset:0}.glass{background:linear-gradient(145deg,#102d43eF,#071723eF);border:1px solid #ffffff20;box-shadow:0 12px 35px #0005;backdrop-filter:blur(12px);border-radius:15px}
-#brand{position:fixed;top:14px;left:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:5}.logo{height:38px;width:44px;background:#ffd500;color:#173b57;border-radius:9px;display:grid;place-items:center;font-weight:1000;font-size:23px;transform:skew(-8deg)}#brand b{font-size:14px;letter-spacing:.3px}#brand small{display:block;color:#a9bdca;font-size:10px;margin-top:3px}
-#hud{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:5}.pill{padding:10px 13px;font-size:11px;color:#d7e5ed}.pill strong{color:#ffd500;font-size:15px;margin-left:4px}
-#leftPanel{position:fixed;left:14px;top:80px;width:235px;padding:15px;z-index:4}.eyebrow{font-size:9px;color:#8da7b7;text-transform:uppercase;letter-spacing:1.6px}.panelTitle{font-size:17px;font-weight:800;margin:5px 0 12px}.route{background:#ffffff0b;border:1px solid #ffffff14;padding:10px;border-radius:10px;margin-bottom:8px}.route b{display:block;font-size:13px}.route span{display:block;font-size:10px;color:#a7bac5;margin-top:4px}.route.active{border-color:#ffd50080;background:#ffd50012}.action{border:0;border-radius:9px;padding:10px 12px;background:#ffd500;color:#132c3c;font-weight:800;font-size:11px;cursor:pointer}.secondary{background:#ffffff12;color:#e8f1f5;border:1px solid #ffffff20}.wide{width:100%;margin-top:7px}
-#dash{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(510px,calc(100vw - 28px));padding:12px 16px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px}.speed{display:flex;align-items:baseline;gap:5px}.speed strong{font-size:38px;line-height:1;color:#ffd500;font-variant-numeric:tabular-nums}.speed span{font-size:10px;color:#9eb3c0}.dashInfo{display:flex;gap:15px}.dashInfo div{font-size:9px;color:#9eb3c0}.dashInfo b{display:block;color:#f1f6f8;font-size:12px;margin-top:4px}
-#controls{position:fixed;right:16px;bottom:18px;display:flex;gap:8px;align-items:end;z-index:6}.pedals{display:flex;gap:8px}.control{width:64px;height:64px;border-radius:16px;border:1px solid #ffffff35;background:#102d43dd;color:white;font-size:10px;font-weight:800;touch-action:none;user-select:none}.control span{display:block;font-size:20px;margin-bottom:3px}.control.gas{background:#ffd500;color:#142d3c}.control.active{filter:brightness(1.3);transform:scale(.96)}
-#extras{position:fixed;right:14px;top:78px;display:flex;flex-direction:column;gap:7px;z-index:5}.mini{padding:9px 11px;font-size:10px}
-#message{position:fixed;left:50%;top:84px;transform:translateX(-50%);padding:10px 16px;z-index:8;font-size:11px;max-width:90vw;text-align:center;display:none}
-#start{position:fixed;inset:0;background:linear-gradient(130deg,#061522eF,#0d3045e8);z-index:20;display:grid;place-items:center;padding:20px}.startCard{width:min(500px,100%);padding:28px;text-align:center}.startLogo{width:70px;height:62px;background:#ffd500;color:#16364c;border-radius:15px;margin:0 auto 17px;display:grid;place-items:center;font-size:36px;font-weight:1000}.startCard h1{font-size:27px;margin:0 0 8px}.startCard p{color:#afc2ce;font-size:13px;line-height:1.6}.startCard .action{padding:14px 22px;font-size:13px;margin-top:12px}.keys{font-size:10px;color:#8fa9b9;line-height:1.8;margin-top:17px}
-#door{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 12px;z-index:3;font-size:10px;pointer-events:none}
-@media(max-width:700px){#brand{top:8px;left:8px;padding:7px 9px}.logo{width:35px;height:32px;font-size:19px}#brand b{font-size:11px}#brand small{font-size:8px}#hud{top:8px;right:8px;gap:5px}.pill{padding:8px;font-size:9px}.pill strong{font-size:12px}#leftPanel{top:58px;left:8px;width:175px;padding:10px}.panelTitle{font-size:14px;margin-bottom:8px}.route{padding:8px;margin-bottom:6px}.route b{font-size:11px}.route span{font-size:9px}#extras{top:58px;right:8px}.mini{padding:8px;font-size:9px}#controls{right:9px;bottom:12px;gap:5px}.control{width:55px;height:57px;border-radius:13px;font-size:9px}.control span{font-size:17px}#dash{bottom:83px;padding:9px 12px;width:min(390px,calc(100vw - 18px))}.speed strong{font-size:30px}.dashInfo{gap:9px}.dashInfo div{font-size:8px}#message{top:65px;font-size:10px}}
-@media(max-width:390px){#leftPanel{width:155px}.dashInfo{gap:6px}.dashInfo div:nth-child(3){display:none}}
+:root{color-scheme:dark;--bg:#0b1118;--panel:#141e29;--panel2:#192633;--line:#283746;--muted:#91a3b5;--text:#eef4f8;--accent:#b8f34a;--blue:#6dc7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#1b3444 0,transparent 35%),var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}.wrap{max-width:1180px;margin:auto;padding:24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{display:flex;gap:12px;align-items:center}.mark{width:42px;height:42px;border-radius:13px;background:var(--accent);color:#14200c;display:grid;place-items:center;font-weight:1000;font-size:21px}.brand b{font-size:15px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);margin-top:3px}.tag{border:1px solid #456044;color:var(--accent);background:#b8f34a12;border-radius:99px;padding:7px 11px;font-size:11px}
+h1{font-size:clamp(26px,4vw,38px);margin:8px 0}.sub{color:var(--muted);line-height:1.6}.eyebrow{font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.panel{background:linear-gradient(145deg,#17232e,#111a23);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0002}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}
+.btn{border:0;border-radius:11px;background:var(--accent);color:#17210f;font-weight:850;padding:12px 16px}.btn.alt{background:#263746;color:var(--text);border:1px solid #3b5062}.btn:disabled{opacity:.45;cursor:not-allowed}
+.country{display:flex;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:14px;background:#ffffff05;text-align:left;color:var(--text);width:100%}.country strong{display:block}.country small{color:var(--muted)}.flag{font-size:28px}.country.selected{border-color:var(--accent);background:#b8f34a10}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 7px}select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0f1821;color:var(--text)}
+.stat{padding:16px;border:1px solid var(--line);border-radius:14px;background:#ffffff04}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin:8px 0 2px}.stat em{font-style:normal;color:var(--accent);font-size:11px}
+.bar{height:7px;background:#2a3946;border-radius:99px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:86%;background:var(--accent);border-radius:99px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.nav button{padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#17232e;color:var(--muted)}.nav button.active{border-color:var(--accent);color:var(--accent)}
+.model{display:flex;align-items:center;gap:18px}.scooter{width:110px;height:110px;border-radius:18px;background:linear-gradient(145deg,#263a49,#101820);display:grid;place-items:center;font-size:48px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span{color:var(--muted)}.status{color:var(--accent);font-weight:800}
+.note{font-size:12px;line-height:1.6;color:var(--muted);border-left:3px solid var(--blue);padding:10px 12px;background:#6dc7ff0c;border-radius:0 9px 9px 0}
+.profile{border:1px solid var(--line);padding:16px;border-radius:14px;background:#ffffff04}.profile.active{border-color:var(--accent)}.profile h3{margin:0 0 6px}.profile p{color:var(--muted);font-size:12px;line-height:1.5}.footer{color:#718396;font-size:11px;text-align:center;padding:30px}
+#countryScreen{min-height:85vh;display:grid;place-items:center}.countryCard{max-width:650px;width:100%}
+@media(max-width:760px){.wrap{padding:15px}.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.top{align-items:flex-start}.model{align-items:flex-start}.scooter{width:82px;height:82px;font-size:36px}.panel{padding:16px}}
 </style></head>
-<body>
-<div id="game"></div>
-<div id="brand" class="glass"><div class="logo">D</div><div><b>DE LIJN ROLEPLAY</b><small>Vlaanderen • 3D bus simulator</small></div></div>
-<div id="hud"><div class="glass pill">STATUS <strong id="status">KLAAR</strong></div><div class="glass pill">LIJN <strong>12</strong></div></div>
-<aside id="leftPanel" class="glass"><div class="eyebrow">Jouw dienst</div><div class="panelTitle">Lijn 12 · Stadslus</div><div class="route active"><b>01 · Centraal Station</b><span id="stop1">Volgende halte · 280 m</span></div><div class="route"><b>02 · Marktplein</b><span>Instappen en uitstappen</span></div><div class="route"><b>03 · Parklaan</b><span>Eindhalte van deze rit</span></div><button id="doors" class="action wide"> deuren openen</button><button id="camera" class="action secondary wide">Camera wisselen</button></aside>
-<div id="extras"><button id="leftSignal" class="action secondary mini">◀ Richting links</button><button id="rightSignal" class="action secondary mini">Richting rechts ▶</button><button id="horn" class="action secondary mini">Claxon</button></div>
-<div id="message" class="glass"></div>
-<div id="dash" class="glass"><div class="speed"><strong id="speed">0</strong><span>km/u</span></div><div class="dashInfo"><div>VERSNELLING<b id="gear">N</b></div><div>DEUREN<b id="doorState">GESLOTEN</b></div><div>PASSAGIERS<b id="passengers">0</b></div></div></div>
-<div id="controls"><div class="pedals"><button class="control" id="brake"><span>▰</span>REM</button><button class="control gas" id="gas"><span>▲</span>GAS</button></div><div class="pedals"><button class="control" id="steerL"><span>↶</span>LINKS</button><button class="control" id="steerR"><span>↷</span>RECHTS</button></div></div>
-<div id="start"><div class="startCard glass"><div class="startLogo">D</div><div class="eyebrow">Welkom chauffeur</div><h1>Start jouw busdienst</h1><p>Stap in een originele 3D De Lijn-stijl bus en rijd door een Vlaamse stadsomgeving. Stop aan de haltes en vervoer je passagiers.</p><button id="startBtn" class="action">START DE RIT</button><div class="keys">PC (AZERTY): Z / ↑ gas · S / ↓ rem · Q / D sturen · spatie handrem<br>Telefoon: gebruik de knoppen op het scherm</div><div style="font-size:9px;color:#829baa;margin-top:12px">3D-model: City Bus by vinish.dev · CC BY 4.0</div></div></div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-const $=id=>document.getElementById(id);
-let scene,camera,renderer,bus,busWheels=[],doorPanels=[],speed=0,steer=0,doorsOpen=false,viewInside=false,started=false,busReady=false,passengers=7,routeStop=0,signal=0;
-const keys={};const held={gas:false,brake:false,left:false,right:false};let last=performance.now(),messageTimer,cameraYawOffset=0,swipePointer=null;const busLoader=new GLTFLoader();
-const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
-function box(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
-function cylinder(parent,r,depth,x,y,z,material,rotZ=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,20),material);m.rotation.z=rotZ;m.position.set(x,y,z);parent.add(m);return m}
-function makeBus(){
- const root=new THREE.Group();
- scene.add(root);
- $('status').textContent='BUS LADEN';
- busLoader.load('/assets/city-bus.glb',gltf=>{
-  const model=gltf.scene;
-  model.name='DetailedCityBus';
-  model.traverse(node=>{
-   if(node.isMesh){
-    node.castShadow=true;
-    node.receiveShadow=true;
-    const materials=Array.isArray(node.material)?node.material:[node.material];
-    materials.forEach(material=>{
-     if(material && /livery|body/i.test(material.name||'' ) && material.color) material.color.set('#ffd500');
-    });
-   }
-  });
-  root.add(model);
-  busWheels=[];
-  doorPanels=[];
-  ['Door_1a','Door_1b','Door_2a','Door_2b'].forEach(name=>{
-   const node=model.getObjectByName(name);
-   if(node) doorPanels.push({node,closedY:node.rotation.y,openDelta:name.endsWith('a')?-1.4:1.4});
-  });
-  model.traverse(node=>{if(/^Wheel_/.test(node.name))busWheels.push(node)});
-  busReady=true;
-  $('status').textContent='KLAAR';
-  $('startBtn').disabled=false;
-  notify('De gedetailleerde 3D-stadsbus is geladen.');
- },undefined,error=>{
-  console.error('3D bus kon niet laden:',error);
-  $('status').textContent='BUSFOUT';
-  notify('De 3D-bus kon niet geladen worden. Ververs de pagina en probeer opnieuw.');
- });
- return root;
-}
-function makeBuilding(x,z,w,d,h,color){
- const g=new THREE.Group();const body=box(g,w,h,d,0,h/2,0,mat(color));box(g,w*1.02,.16,d*1.02,0,h+.08,0,mat('#353e43'));
- const floors=Math.floor(h/1.1);for(let f=0;f<floors;f++)for(let xx=-w/2+.5;xx<w/2-.2;xx+=1.05){box(g,.55,.55,.035,xx,.8+f*1.1,d/2+.02,mat('#9ab7bf'));box(g,.55,.55,.035,xx,.8+f*1.1,-d/2-.02,mat('#9ab7bf'))}
- for(const side of [-1,1])for(let f=0;f<floors;f++)for(let zz=-d/2+.5;zz<d/2;zz+=1.05)box(g,.035,.55,.55,side*(w/2+.02),.8+f*1.1,zz,mat('#8caeb7'));
- g.position.set(x,0,z);scene.add(g);
-}
-function tree(x,z){const g=new THREE.Group();cylinder(g,.14,1.5,0,.75,0,mat('#6a482b'));const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.9,1),mat('#3c7650'));crown.position.y=2;g.add(crown);scene.add(g);g.position.set(x,0,z)}
-function roadLine(x,z,w,d,color){box(scene,w,.012,d,x,.015,z,mat(color))}
-function init(){
- scene=new THREE.Scene();scene.background=new THREE.Color('#a9c8d8');scene.fog=new THREE.Fog('#a9c8d8',130,430);
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,900);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.domElement.style.touchAction='none';renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;if(e.pointerType==='mouse'&&e.button!==2)return;e.preventDefault();swipePointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}});renderer.domElement.addEventListener('pointermove',e=>{if(!swipePointer||swipePointer.id!==e.pointerId)return;e.preventDefault();const dx=e.clientX-swipePointer.x;swipePointer.x=e.clientX;swipePointer.y=e.clientY;cameraYawOffset-=dx*.006;});const endSwipe=e=>{if(swipePointer&&swipePointer.id===e.pointerId)swipePointer=null;};renderer.domElement.addEventListener('pointerup',endSwipe);renderer.domElement.addEventListener('pointercancel',endSwipe);renderer.domElement.addEventListener('lostpointercapture',endSwipe);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight('#e5f5ff','#59634d',2.1));const sun=new THREE.DirectionalLight('#fff1cf',2.5);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- const ground=box(scene,520,.2,540,0,-.16,0,mat('#71936a'));
- // wide two-lane road and pavements
- box(scene,13,.12,520,0,.02,0,mat('#343b40'));box(scene,2.5,.18,520,-7.75,.05,0,mat('#b9b9a9'));box(scene,2.5,.18,520,7.75,.05,0,mat('#b9b9a9'));
- for(let z=-255;z<255;z+=9)roadLine(0,z, .16,4.2,'#f2e7bd');
- for(const z of [-200,-100,0,100,200]){box(scene,120,.1,11,0,.05,z,mat('#353c40'));for(let i=-5;i<=5;i++)box(scene,.16,.02,4.5,i*5,.12,z,mat('#eee5ca'))}
- // sidewalks, street lamps, buildings and trees
- for(let z=-245;z<=245;z+=14){
-  for(const side of [-1,1]){
-   tree(side*13,z+4);
-   const h=9+(Math.abs(Math.sin(z*1.7+side))*12),w=8+(Math.abs(Math.cos(z))*4),d=10;
-   makeBuilding(side*(31+w/2),z,w,d,h,['#d7c8aa','#c5d0cf','#c4b8a4','#d4d7cf'][Math.floor(Math.abs(Math.sin(z))*4)]);
-   cylinder(scene,.07,6,side*11,3,z,mat('#303b40'));box(scene,.45,.5,.5,side*11,6,z,mat('#f3e7ae'));
-  }
- }
- // bus stops and signs
- for(const z of [-150,35,95]){box(scene,3,.12,5,10,.1,z,mat('#b6b9b5'));box(scene,.08,2.2,.08,11,1.2,z,mat('#3b4548'));box(scene,.8,.6,.08,11,2.2,z,mat('#ffd500'));box(scene,.8,.12,.08,11,1.85,z,mat('#07517d'))}
- // traffic lights at junctions
- for(const z of [-200,-100,0,100,200])for(const x of [-8,8]){box(scene,.1,4,.1,x,2,z+5,mat('#41494b'));box(scene,.5,1.1,.35,x,4.3,z+5,mat('#20272a'));for(let j=0;j<3;j++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshBasicMaterial({color:['#e84141','#e9c744','#43bd69'][j]}));lamp.position.set(x,4.62-j*.32,z+5.2);scene.add(lamp)}}
- bus=makeBus();window.addEventListener('resize',resize);
-}
-function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-function notify(t){const el=$('message');el.textContent=t;el.style.display='block';clearTimeout(messageTimer);messageTimer=setTimeout(()=>el.style.display='none',2300)}
-function setHeld(id,key){
- const el=$(id);
- const on=e=>{e.preventDefault();held[key]=true;el.classList.add('active');try{el.setPointerCapture(e.pointerId)}catch(_){}};
- const off=e=>{if(e)e.preventDefault();held[key]=false;el.classList.remove('active')};
- el.addEventListener('pointerdown',on);
- ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(name=>el.addEventListener(name,off));
- el.addEventListener('contextmenu',e=>e.preventDefault());
-}
-setHeld('gas','gas');setHeld('brake','brake');setHeld('steerL','left');setHeld('steerR','right');
-window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function drive(dt){
- const go=held.gas||keys.z||keys.w||keys.arrowup,stop=held.brake||keys.s||keys.arrowdown||keys[' '],left=held.left||keys.q||keys.a||keys.arrowleft,right=held.right||keys.d||keys.arrowright;
- if(go&&!doorsOpen)speed=Math.min(23,speed+9*dt);else if(stop)speed=Math.max(0,speed-19*dt);else speed*=Math.pow(.985,dt*60);
- if(doorsOpen)speed=Math.max(0,speed-12*dt);
- const moving=Math.abs(speed)>.2;const steerInput=(left?-1:0)+(right?1:0);steer=THREE.MathUtils.damp(steer,steerInput,.16,dt);
- if(moving){bus.rotation.y+=steer*dt*Math.min(Math.abs(speed)/7,1)*.55;const dir=new THREE.Vector3(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));bus.position.addScaledVector(dir,speed*dt)}
- // gentle road containment
- bus.position.x=THREE.MathUtils.clamp(bus.position.x,-4.3,4.3);bus.position.z=THREE.MathUtils.clamp(bus.position.z,-255,255);
- busWheels.forEach(w=>w.rotation.x+=speed*dt/0.55);
- doorPanels.forEach(({node,closedY,openDelta})=>{
-  node.rotation.y=THREE.MathUtils.damp(node.rotation.y,doorsOpen?closedY+openDelta:closedY,8,dt);
- });
- $('speed').textContent=Math.round(Math.abs(speed)*3.6);$('gear').textContent=speed>.3?'D':stop?'N':'D';$('passengers').textContent=passengers;
- $('status').textContent=doorsOpen?'HALTE':moving?'RIJDEN':'GESTOPT';
-}
-function cameraUpdate(dt){
- const forward=new THREE.Vector3(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));
- if(viewInside){
-  const viewYaw=bus.rotation.y+cameraYawOffset;
-  const pos=bus.position.clone().add(new THREE.Vector3(-.78,2.35,4.05).applyAxisAngle(new THREE.Vector3(0,1,0),viewYaw));
-  camera.position.lerp(pos,.18);
-  const look=pos.clone().add(new THREE.Vector3(Math.sin(viewYaw),0,Math.cos(viewYaw)).multiplyScalar(28));look.y-=.15;camera.lookAt(look);
- }else{
-  const pos=bus.position.clone().add(new THREE.Vector3(0,7,-19).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y+cameraYawOffset));
-  camera.position.lerp(pos,.10);
-  camera.lookAt(bus.position.x,bus.position.y+1.65,bus.position.z+1);
- }
-}
-// Sleepende swipebewegingen veranderen alleen de camerahoek; de bus blijft rijden zoals voordien.
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started){drive(dt);cameraUpdate(dt);checkStop()}renderer.render(scene,camera)}
-function checkStop(){const z=bus.position.z;if(routeStop===0&&z>29&&z<44&&Math.abs(speed)<.7){routeStop=1;notify('Centraal Station bereikt. Open de deuren om passagiers te laten in- en uitstappen.');$('stop1').textContent='Halte bereikt';}else if(routeStop===1&&doorsOpen){passengers=Math.min(18,Math.max(2,passengers-2));$('passengers').textContent=passengers;routeStop=2;notify('Passagierswissel bezig. Sluit de deuren om verder te rijden.');}else if(routeStop===2&&!doorsOpen&&z>89&&z<105&&Math.abs(speed)<.7){routeStop=3;notify('Parklaan bereikt! Je hebt de eerste rit voltooid.');$('status').textContent='RIT KLAAR';}}
-$('startBtn').onclick=()=>{if(!busReady){notify('De bus wordt nog geladen. Een ogenblik geduld.');return}$('start').style.display='none';started=true;notify('Dienst gestart. Rijd voorzichtig en stop aan de haltes.');last=performance.now()};
-$('doors').onclick=()=>{if(Math.abs(speed)>1){notify('Stop eerst de bus om de deuren te openen.');return}doorsOpen=!doorsOpen;$('doorState').textContent=doorsOpen?'OPEN':'GESLOTEN';$('doors').textContent=doorsOpen?'Deuren sluiten':'Deuren openen';notify(doorsOpen?'Deuren geopend. Passagiers kunnen in- en uitstappen.':'Deuren gesloten. Je kan vertrekken.')};
-$('camera').onclick=()=>{viewInside=!viewInside;notify(viewInside?'Bestuurderscamera':'Externe camera')};
-$('leftSignal').onclick=()=>{signal=signal===-1?0:-1;notify(signal?'Linker richtingaanwijzer aan':'Richtingaanwijzers uit')};
-$('rightSignal').onclick=()=>{signal=signal===1?0:1;notify(signal?'Rechter richtingaanwijzer aan':'Richtingaanwijzers uit')};
-$('horn').onclick=()=>notify('♫ Toet! (claxon-demo)');
-init();requestAnimationFrame(animate);
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark">S</div><div><b>SEGWAY PRIVATE CONSOLE</b><small>Persoonlijk scooter-dashboard · Demo</small></div></div><div class="tag">● LOKALE DEMO</div></header>
+<section id="countryScreen"><div class="panel countryCard"><div class="eyebrow">Stap 01 · Regioselectie</div><h1>Kies je land</h1><p class="sub">Deze keuze stelt de taal en regionale informatie in het dashboard in. Ze verandert niets aan de scooter zelf.</p><div class="grid" style="margin-top:20px"><div class="span6"><button class="country selected" data-country="BE"><span class="flag">🇧🇪</span><span><strong>België</strong><small>EU-weergave</small></span></button></div><div class="span6"><button class="country" data-country="US"><span class="flag">🇺🇸</span><span><strong>United States</strong><small>US-weergave</small></span></button></div></div><label for="modelSelect">Demo-model kiezen</label><select id="modelSelect"><option>Segway Ninebot MAX G3</option><option>Ninebot MAX G2</option><option>Ninebot MAX G30</option><option>Ninebot F2 Pro</option><option>Ninebot F3 Pro</option><option>Ninebot GT3 Pro</option></select><p class="note" style="margin-top:18px">Demo-modus gebruikt uitsluitend voorbeeldgegevens. Er wordt geen Bluetooth-verbinding gemaakt en er worden geen scooterinstellingen gewijzigd.</p><button class="btn" id="enter" style="width:100%;margin-top:16px">Open dashboard →</button></div></section>
+<section id="dashboard" class="hidden">
+<div class="eyebrow">Persoonlijk overzicht</div><h1 id="welcome">Mijn scooter</h1><p class="sub">Een overzicht van de voorbeeldgegevens van je geselecteerde Segway-model.</p>
+<div class="nav"><button class="active" data-tab="overview">Overzicht</button><button data-tab="diagnostics">Diagnose</button><button data-tab="profiles">Profielen</button><button data-tab="firmware">Firmware-info</button></div>
+<div id="tab-overview" class="grid">
+<div class="panel span8"><div class="model"><div class="scooter">🛴</div><div><div class="eyebrow">Geselecteerd demo-apparaat</div><h2 id="modelName" style="margin:7px 0">Ninebot MAX G3</h2><div class="sub">Demo-ID · SG-DEMO-0001</div><div class="status" style="margin-top:10px">● Demo verbonden</div></div></div><div class="row"><span>Bluetooth</span><b>Demo-verbinding</b></div><div class="row"><span>Vergrendelingsstatus</span><b>Niet uitgelezen · demo</b></div><div class="row"><span>Regio-informatie</span><b id="region">EU-weergave (BE)</b></div></div>
+<div class="stat span4"><small>Batterij · voorbeeldwaarde</small><strong>86%</strong><em>Normaal bereik</em><div class="bar"><i></i></div></div>
+<div class="stat span4"><small>Totale afstand</small><strong>428 km</strong><em>Demo-waarde</em></div><div class="stat span4"><small>Firmware</small><strong>1.4.8</strong><em>Voorbeeldversie</em></div><div class="stat span4"><small>Foutmeldingen</small><strong>0</strong><em>Geen demo-fouten</em></div>
+<div class="panel span12"><h2 style="margin-top:0">Snelle acties</h2><div class="grid"><div class="span4"><button class="btn alt" style="width:100%" data-go="diagnostics">Bekijk diagnose</button></div><div class="span4"><button class="btn alt" style="width:100%" data-go="profiles">Bekijk profielen</button></div><div class="span4"><button class="btn alt" style="width:100%" data-go="firmware">Firmware-informatie</button></div></div></div></div>
+<div id="tab-diagnostics" class="panel hidden"><div class="eyebrow">Systeemcontrole</div><h2>Diagnose-overzicht</h2><div class="row"><span>Accucommunicatie</span><b class="status">Demo: OK</b></div><div class="row"><span>Controllercommunicatie</span><b class="status">Demo: OK</b></div><div class="row"><span>Temperatuurmeting</span><b>Niet beschikbaar in demo</b></div><div class="row"><span>Foutcode-overzicht</span><b class="status">Geen voorbeeldfouten</b></div><p class="note" style="margin-top:16px">Dit zijn gesimuleerde diagnosegegevens. Voor echte metingen is een compatibele, veilige uitleesverbinding nodig.</p></div>
+<div id="tab-profiles" class="grid hidden"><div class="span12"><div class="eyebrow">Persoonlijke voorkeuren</div><h2>Dashboardprofielen</h2><p class="sub">Bewaar twee weergaveprofielen voor je dashboard. Deze demo-profielen veranderen geen snelheid, motorvermogen, begrenzing of rijgedrag van de scooter.</p></div><div class="profile span6 active"><h3>Profiel A · Dagelijks</h3><p>Rustige dashboardweergave met batterij, afstand en meldingen.</p><span class="status">Actief in demo</span></div><div class="profile span6"><h3>Profiel B · Controle</h3><p>Technische weergave met firmware-informatie en diagnoseoverzicht.</p><button class="btn alt" id="switchProfile">Kies weergaveprofiel</button></div><div class="span12"><button class="btn alt" id="exportConfig">Exporteer demo-overzicht (.json)</button></div></div>
+<div id="tab-firmware" class="panel hidden"><div class="eyebrow">Software-informatie</div><h2>Firmware & updates</h2><div class="row"><span>Firmwareversie</span><b>1.4.8 · fictief</b></div><div class="row"><span>Bluetoothversie</span><b>0.0.0 · demo</b></div><div class="row"><span>Updatecontrole</span><b>Niet uitgevoerd</b></div><p class="note" style="margin-top:16px">Deze demo kan firmwaregegevens tonen als voorbeeld, maar downloadt, maakt of flasht geen firmware en wijzigt geen regio- of snelheidsinstellingen.</p></div>
+<div class="footer">Privéprototype · Alle getoonde scootergegevens zijn fictief · Niet verbonden met Segway-Ninebot</div>
+</section></main>
+<script>
+let country='BE',model='Segway Ninebot MAX G3',activeTab='overview',profile='A';
+document.querySelectorAll('[data-country]').forEach(b=>b.addEventListener('click',()=>{country=b.dataset.country;document.querySelectorAll('[data-country]').forEach(x=>x.classList.toggle('selected',x===b))}));
+document.getElementById('enter').onclick=()=>{model=document.getElementById('modelSelect').value;document.getElementById('countryScreen').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');document.getElementById('modelName').textContent=model;document.getElementById('welcome').textContent='Mijn '+model;document.getElementById('region').textContent=(country==='US'?'US-weergave':'EU-weergave')+' ('+country+')'};
+function showTab(tab){activeTab=tab;['overview','diagnostics','profiles','firmware'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
+document.getElementById('switchProfile').onclick=()=>{profile=profile==='A'?'B':'A';document.querySelectorAll('.profile').forEach((p,i)=>p.classList.toggle('active',i===(profile==='A'?0:1)));document.getElementById('switchProfile').textContent='Actief: profiel '+profile};
+document.getElementById('exportConfig').onclick=()=>{const data={type:'Segway Private Console demo',model,country,profile,notice:'Fictieve weergavegegevens; geen scooterinstellingen.'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='segway-demo-overzicht.json';a.click();URL.revokeObjectURL(a.href)};
 </script></body></html>
