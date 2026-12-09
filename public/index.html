@@ -63,7 +63,7 @@ document.getElementById('exportConfig').onclick=()=>{const data={type:'Segway Pr
 renderProfile();
 
 const SETTINGS_KEY='segwayConsoleSettings';
-let appSettings=Object.assign({auto:true,delay:1000,seenVersion:'1.0.0'},JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}'));
+let appSettings=Object.assign({auto:true,delay:1000,seenVersion:'1.0.1'},JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}'));
 let updateTimer=null,checking=false;
 function saveAppSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(appSettings))}
 function renderSettings(){document.getElementById('autoUpdates').checked=appSettings.auto;document.getElementById('updateDelay').value=String(appSettings.delay)}
