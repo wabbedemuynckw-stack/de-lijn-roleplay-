@@ -49,7 +49,7 @@ label{display:block;color:var(--muted);font-size:12px;margin:12px 0 7px}select{w
 <script>
 let country='BE',model='Segway Ninebot MAX G3',activeTab='overview',profile='A';
 const defaults={A:{eco:15,drive:20,sport:25},B:{eco:10,drive:18,sport:23}};
-let profiles=JSON.parse(JSON.stringify(defaults));
+let profiles=JSON.parse(localStorage.getItem('segwayDemoProfiles')||'null')||JSON.parse(JSON.stringify(defaults));
 document.querySelectorAll('[data-country]').forEach(b=>b.addEventListener('click',()=>{country=b.dataset.country;document.querySelectorAll('[data-country]').forEach(x=>x.classList.toggle('selected',x===b))}));
 document.getElementById('enter').onclick=()=>{model=document.getElementById('modelSelect').value;document.getElementById('countryScreen').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');document.getElementById('modelName').textContent=model;document.getElementById('welcome').textContent='Mijn '+model;document.getElementById('region').textContent=(country==='US'?'US-weergave':'EU-weergave')+' ('+country+')';renderProfile()};
 function showTab(tab){activeTab=tab;['overview','diagnostics','profiles','firmware'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='profiles')renderProfile()}
@@ -58,7 +58,7 @@ function renderProfile(){['eco','drive','sport'].forEach(mode=>{document.getElem
 ['eco','drive','sport'].forEach(mode=>document.getElementById(mode+'Range').addEventListener('input',e=>document.getElementById(mode+'Value').textContent=e.target.value));
 document.getElementById('selectA').onclick=()=>{profile='A';renderProfile()};document.getElementById('selectB').onclick=()=>{profile='B';renderProfile()};
 document.getElementById('saveProfile').onclick=()=>{['eco','drive','sport'].forEach(mode=>profiles[profile][mode]=Number(document.getElementById(mode+'Range').value));document.getElementById('profileMessage').textContent='Demo-instellingen van profiel '+profile+' bewaard.'};
-document.getElementById('resetProfile').onclick=()=>{profiles[profile]={...defaults[profile]};renderProfile();document.getElementById('profileMessage').textContent='Standaardwaarden van profiel '+profile+' hersteld.'};
+document.getElementById('resetProfile').onclick=()=>{profiles[profile]={...defaults[profile]};localStorage.setItem('segwayDemoProfiles',JSON.stringify(profiles));renderProfile();document.getElementById('profileMessage').textContent='Standaardwaarden van profiel '+profile+' hersteld.'};
 document.getElementById('exportConfig').onclick=()=>{const data={type:'Segway Private Console demo profiles',model,country,profiles,notice:'Fictieve testwaarden; geen scooterinstellingen en niet naar een voertuig verzonden.'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='segway-demo-profielen.json';a.click();URL.revokeObjectURL(a.href)};
 renderProfile();
 </script></body></html>
